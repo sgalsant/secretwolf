@@ -1,0 +1,51 @@
+name: Desplegar en GitHub Pages
+
+# Al publicar una release se despliega su etiqueta. GitHub solo deja desplegar en Pages desde
+# la rama principal, así que la release relanza este mismo flujo en ella indicando la etiqueta.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta de la release que se despliega (por ejemplo, v1.0)
+        required: true
+
+jobs:
+  lanzar:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run desplegar.yml --repo "$REPO" --ref "$RAMA" -f etiqueta="$ETIQUETA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RAMA: ${{ github.event.repository.default_branch }}
+          ETIQUETA: ${{ github.event.release.tag_name }}
+
+  desplegar:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.etiqueta }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test pruebas/motor.test.js
+      - run: mkdir _site && cp -r index.html css js _site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: pages
+        uses: actions/deploy-pages@v4

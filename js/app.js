@@ -1,0 +1,342 @@
+/* Interfaz de SecretWolf: pinta la pantalla que toca según el estado y traduce los toques en jugadas. */
+{
+  'use strict';
+  const M = window.Motor, Temas = window.Temas, app = document.getElementById('app');
+  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14;
+  const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', tema: 'aldea', partida: null });
+  let T, D; // textos y dibujos de la ambientación elegida
+  let G = vacio();
+  let U = {}; // lo efímero: qué está destapado o seleccionado. Nunca se guarda.
+  let clavePantalla = '';
+
+  // ---------- guardado ----------
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin almacenamiento */ } };
+  function cargar(copia) {
+    try { G = Object.assign(vacio(), JSON.parse(localStorage.getItem(CLAVE)) || copia || {}); } catch { G = Object.assign(vacio(), copia || {}); }
+  }
+
+  function ambientar() {
+    if (!Temas[G.tema]) G.tema = 'aldea';
+    T = Temas[G.tema]; D = window.Dibujos[G.tema];
+    document.documentElement.dataset.tema = G.tema;
+    document.querySelector('meta[name=theme-color]').content = T.color;
+  }
+
+  // ---------- piezas ----------
+  const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const nom = i => esc(G.partida.jugadores[i].nombre);
+  const lista = is => is.length ? is.map(nom).join(', ').replace(/, ([^,]*)$/, ' y $1') : 'nadie';
+  const boton = (ac, texto, clase = 'ppal', extra = '') => `<button type="button" id="b-${ac}" data-ac="${ac}" class="${clase}" ${extra}>${texto}</button>`;
+  const pantalla = (cuerpo, pie, { clase = '', centro = false, arriba = '' } = {}) =>
+    `<div class="${clase}" style="display:contents">${arriba}<div class="cuerpo ${centro ? 'centro' : ''} ${clase}">${cuerpo}</div><div class="pie ${clase}">${pie}</div></div>`;
+  const h1 = t => `<h1 tabindex="-1">${t}</h1>`;
+  const mayus = x => x[0].toUpperCase() + x.slice(1);
+  const ordinal = n => n + '.ª';
+  const gobierno = s => `<div class="gob"><div><small>${T.a.n}</small>${nom(s.alcaldia)}</div><div><small>${T.c.n}</small>${nom(s.capitania)}</div></div>`;
+  const barra = s => `<div class="barra"><span>Ronda ${s.ronda}</span>${boton('menu', 'Menú', '')}</div>`;
+  const puntos = n => `<span class="puntos" role="img" aria-label="${n} de 3">${[0, 1, 2].map(i => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`;
+
+  function tablero(s) {
+    const p = M.poderes(s.jugadores.length), prox = p[s.banda];
+    const casillas = (n, total, dentro) => Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'si' : ''}">${dentro(i)}</i>`).join('');
+    const siguiente = s.banda === 5 ? T.ganaCorto.banda : prox ? T.poder[prox].nombre.toLowerCase() : 'sin poder';
+    return `<section class="tablero" aria-label="Tablero">${D.escena({ pueblo: s.pueblo, banda: s.banda, marejada: s.marejada, caja: '0 84 400 165' })}
+      <div class="rutas"><div class="ruta o-pueblo" role="group" aria-label="${s.pueblo} de 5 ${T.ordenes.pueblo}">${T.equipo.pueblo}<div>${casillas(s.pueblo, 5, i => i === 4 ? D.fin : '')}</div></div>
+      <div class="ruta o-banda" role="group" aria-label="${s.banda} de 6 ${T.ordenes.banda}">${T.equipo.banda}<div>${casillas(s.banda, 6, i => i === 5 ? D.fin : p[i] ? D[p[i]] : '')}</div></div>
+      <div class="mar"><span>${T.contador}${puntos(s.marejada)}</span><span>${ordinal(s.banda + 1)} ${T.orden.banda}: <b>${siguiente}</b></span></div></div></section>`;
+  }
+
+  function gente(s, permitido, motivo) {
+    return `<div class="gente">${s.jugadores.map((j, i) => {
+      if (i === s.alcaldia) return '';
+      const ok = permitido(i);
+      return `<button type="button" id="j${i}" data-ac="elegir" data-i="${i}" aria-pressed="${U.sel === i}" ${ok ? '' : 'disabled'}>${nom(i)}${ok ? '' : `<small>${j.vivo ? motivo(i) : 'Desterrado/a'}</small>`}</button>`;
+    }).join('')}</div>`;
+  }
+
+  const cortina = (i, para) => pantalla(`<p>Pasa el móvil a</p><div class="grande" role="heading" aria-level="1" tabindex="-1">${nom(i)}</div><p class="suave">${para}</p>`,
+    boton('abrir', `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true });
+  const tapa = texto => `<button type="button" id="tapa" class="tapa" data-tapa><span>Mantén pulsado<br>${texto}</span></button>`;
+  const carta = (o, extra = '') => `${D[o]}${T.equipo[o]}${extra}`;
+  const mano = s => `<div class="cartas">${s.mano.map((o, i) => `<button type="button" id="c${i}" class="carta" data-ac="elegir" data-i="${i}" aria-pressed="${U.sel === i}">${carta(o)}</button>`).join('')}</div>`;
+
+  function fichaPapel(s, i) {
+    const j = s.jugadores[i], sabe = M.conoce(s, i), t = T.papel[j.papel];
+    const jefe = sabe.find(x => x.papel === 'jefe'), banda = sabe.filter(x => x.papel === 'banda').map(x => x.i);
+    const datos = [jefe && `${T.jefe.El} es <b>${nom(jefe.i)}</b>.`, banda.length && `De tu equipo: <b>${lista(banda)}</b>.`].filter(Boolean);
+    return `${D[j.papel]}<div class="grande">${t.nombre}</div><p>${t.meta}</p><p>${datos.join('<br>') || 'No sabes quién es nadie. Observa y desconfía.'}</p>`;
+  }
+
+  /* Contenido secreto de la tapa. Solo existe en la página mientras se mantiene pulsada. */
+  function secreto() {
+    const s = G.partida;
+    if (U.mirar) return fichaPapel(s, U.mirar.i);
+    if (s.fase === 'reparto') return fichaPapel(s, s.visto);
+    if (s.poder === 'otear') return `<div class="mini">${s.mazo.slice(0, 3).map((o, k) => `<div class="carta">${carta(o, `<small>${ordinal(k + 1)}</small>`)}</div>`).join('')}</div>`;
+    const e = M.equipo(s.jugadores[s.objetivo]);
+    return `${D[e]}<div class="grande">${T.equipo[e]}</div><p>Es el equipo de <b>${nom(s.objetivo)}</b>.</p>`;
+  }
+
+  // ---------- pantallas ----------
+  function portada() {
+    const s = G.partida, viva = s && s.fase !== 'fin';
+    return `<div class="portada" style="display:contents">${D.escena({ pueblo: 3, banda: 1, marejada: 1, caja: '0 20 400 350', titulo: T.dibujo, portada: true })}
+      <h1 tabindex="-1">${T.titulo}</h1><p>${T.lema} De 5 a 10 personas, un solo móvil.</p>
+      <div class="pie">${viva ? boton('continuar', `Continuar la ronda ${s.ronda}`) : ''}${boton('nueva', 'Nueva partida', viva ? 'sec' : 'ppal')}${boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
+  }
+
+  function jugadores() {
+    const n = G.nombres.length, viva = G.partida && G.partida.fase !== 'fin';
+    return pantalla(`${h1('¿Quién juega?')}<p class="suave">En el orden en que estáis sentados.</p>
+      <div class="filas">${G.nombres.map((x, i) => `<div class="fila"><span class="n" style="flex:none">${i + 1}</span>
+        <input id="n${i}" data-n="${i}" value="${esc(x)}" maxlength="${LETRAS_MAX}" placeholder="Nombre" aria-label="Nombre ${i + 1}" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+        ${i ? `<button type="button" id="s${i}" data-ac="subir" data-i="${i}" class="sec" aria-label="Subir a la posición ${i}">↑</button>` : ''}
+        ${n > 5 ? `<button type="button" id="q${i}" data-ac="quitar" data-i="${i}" class="sec" aria-label="Quitar">✕</button>` : ''}</div>`).join('')}</div>
+      ${n < 10 ? boton('anadir', 'Añadir a alguien', 'sec') : '<p class="suave">Sois 10, el máximo.</p>'}
+      <h2>Ambientación</h2><div class="dos">${Object.entries(Temas).map(([k, t]) => `<button type="button" id="t-${k}" data-ac="tema" data-i="${k}" aria-pressed="${G.tema === k}">${t.opcion}</button>`).join('')}</div>
+      <p class="nota">${T.equipo.pueblo} contra ${T.equipo.banda}, con ${T.jefe.el} en la sombra. Gobiernan ${T.a.n} y ${T.c.n}.</p>
+      <h2>Cómo votáis</h2><div class="dos">${[['pulgar', 'Con el pulgar'], ['movil', 'Pasando el móvil']].map(([k, t]) => `<button type="button" id="v-${k}" data-ac="modo" data-i="${k}" aria-pressed="${G.modoVoto === k}">${t}</button>`).join('')}</div>
+      <p class="nota">${G.modoVoto === 'pulgar' ? 'Cuenta atrás, pulgar arriba o abajo todos a la vez y se anota. Lo más rápido.' : 'Cada voto se marca en secreto y se revelan todos juntos. Más lento, sin despistes.'}</p>`,
+      `<p id="error" class="nota" role="alert">${U.error || (viva ? 'Al repartir se borra la partida que estaba a medias.' : '')}</p>${boton('repartir', `Repartir papeles (${n})`)}${boton('inicio', 'Volver', 'sec')}`);
+  }
+
+  function menu(s) {
+    return pantalla(h1('Menú') + ['papel:Ver mi papel otra vez', 'cronica:Crónica de la partida', 'reglas:Cómo se juega'].map(x => boton(...x.split(':'), '')).join('') +
+      boton('inicio', 'Salir a la portada (se guarda)', '') + boton('abandonar', U.seguro ? 'Sí, borrar esta partida' : 'Abandonar partida', U.seguro ? 'ppal' : 'sec') +
+      `<p class="nota">Mazo: ${s.mazo.length} órdenes. Descartes: ${s.descartes.length}.</p>`, boton('volver', 'Volver a la partida'));
+  }
+
+  function cronica(s) {
+    const linea = e => {
+      if (e.temporal) return `<b>Ronda ${e.ronda}: ${T.caos}</b><span>Sale sola una ${T.orden[e.orden]}.</span>`;
+      const res = !e.elegido ? 'Rechazado' : e.orden === 'rechazada' ? 'Órdenes rechazadas' : e.orden ? mayus(T.orden[e.orden]) : 'En sesión';
+      const poder = e.poder ? `<span>${T.poder[e.poder].nombre}${e.objetivo !== undefined ? `: ${nom(e.objetivo)}` : ''}</span>` : '';
+      return `<b>Ronda ${e.ronda}: ${res}</b><span>${T.a.n}: ${nom(e.a)}. ${T.c.n}: ${nom(e.c)}</span><span>Sí: ${lista(e.si)}</span><span>No: ${lista(e.no)}</span>${poder}`;
+    };
+    return pantalla(h1('Crónica') + (s.cronica.slice().reverse().map(e => `<div class="cron">${linea(e)}</div>`).join('') || '<p class="suave">Aún no se ha votado ningún gobierno.</p>'), boton('volver', 'Volver'));
+  }
+
+  function mirarPapel(s) {
+    if (U.mirar.i === undefined) return pantalla(`${h1('¿Quién eres?')}<div class="gente">${s.jugadores.map((_, i) => `<button type="button" id="j${i}" data-ac="soy" data-i="${i}">${nom(i)}</button>`).join('')}</div>`, boton('volver', 'Volver', 'sec'));
+    if (!U.abierta) return cortina(U.mirar.i, 'para ver su papel otra vez');
+    return pantalla(h1(nom(U.mirar.i)) + tapa('para ver tu papel'), boton('volver', 'Hecho'), { clase: 'privada' });
+  }
+
+  function aviso(s, a) {
+    const poder = a.poder ? `<div class="aviso">${D[a.poder]}<p><b>${nom(a.a)}</b> gana un poder. ${T.poder[a.poder].nombre}: ${T.poder[a.poder].hace}.</p></div>` : '';
+    const rechazo = a.rechazo ? `<p class="nota">Desde ahora ${T.c.el} puede pedir que se rechacen las órdenes.</p>` : '';
+    const seguir = boton('seguir', a.poder ? 'Usar el poder' : 'Continuar');
+    if (a.tipo === 'inicio') return pantalla(`${h1(`${nom(a.a)} abre el concejo`)}<p class="suave">El sorteo le da el primer turno (${T.a.n}). Dejad el móvil donde lo vea toda la mesa.</p>`, seguir, { centro: true });
+    if (a.tipo === 'voto') {
+      const pie = a.elegido ? (a.descartadoJefe ? `<div class="aviso">${D.jefe}<p><b>${nom(a.c)}</b> no es ${T.jefe.el}.</p></div>` : '') + (s.fase === 'sesionAlcaldia' ? `<p class="suave">Empieza la sesión: ${T.a.n} y ${T.c.n}, en silencio.</p>` : '')
+        : `<p>${T.contador} ${puntos(a.marejada)}</p>`;
+      return pantalla(`${h1(a.elegido ? 'Gobierno elegido' : 'Gobierno rechazado')}<p class="suave">${T.a.n}: ${nom(a.a)}. ${T.c.n}: ${nom(a.c)}</p>
+        <div class="grande marcador"><span>${a.si.length}<small>Sí</small></span><span>${a.no.length}<small>No</small></span></div>
+        <p><b>Sí:</b> ${lista(a.si)}<br><b>No:</b> ${lista(a.no)}</p>${pie}`, seguir, { centro: true });
+    }
+    if (a.tipo === 'orden' || a.tipo === 'temporal') return pantalla(`${h1(a.tipo === 'orden' ? 'Orden aprobada' : T.caos)}
+        ${a.tipo === 'temporal' ? '<p class="suave">Tres gobiernos rechazados: sale la primera orden del mazo, sin poder.</p>' : ''}
+        <div class="grande orden o-${a.orden}">${D[a.orden]}${T.equipo[a.orden]}</div><p><b>${T.equipo[a.orden]}: ${a.total} de ${a.orden === 'pueblo' ? 5 : 6}</b></p>${poder}${rechazo}`, seguir, { centro: true });
+    if (a.tipo === 'rechazo') return pantalla(`${h1('Órdenes rechazadas')}<p>${nom(a.c)} lo pidió y ${nom(a.a)} aceptó. No se aprueba nada y avanza ${T.elContador}.</p>`, seguir, { centro: true });
+    return pantalla(`<div style="font-size:70px">${D[a.jefe ? 'jefe' : 'desterrar']}</div>${h1(`${nom(a.i)} se va del pueblo`)}<p>${a.jefe ? `¡Era ${T.jefe.el}!` : `No era ${T.jefe.el}. Ya no habla, no vota y no gobierna; su papel sigue en secreto.`}</p>`, seguir, { centro: true });
+  }
+
+  function votacion(s) {
+    const electores = M.vivos(s), empezada = Object.keys(s.votos).length > 0;
+    if (s.modoVoto === 'movil' && (U.votando || empezada)) {
+      const n = s.jugadores.length, i = electores.slice().sort((a, b) => (a - s.alcaldia + n) % n - (b - s.alcaldia + n) % n).find(k => !(k in s.votos));
+      U.votante = i;
+      if (!U.abierta) return cortina(i, `para votar (${Object.keys(s.votos).length + 1} de ${electores.length})`);
+      return pantalla(`${h1(`${nom(i)}, ¿apruebas este gobierno?`)}${gobierno(s)}<div class="dos papeleta">${[['1', 'Sí'], ['0', 'No']].map(([k, t]) => `<button type="button" id="p${k}" data-ac="papeleta" data-i="${k}" aria-pressed="${U.sel === k}">${t}</button>`).join('')}</div>`,
+        boton('guardarVoto', 'Guardar voto', 'ppal', U.sel ? '' : 'disabled'), { clase: 'privada' });
+    }
+    const cambiar = empezada ? '' : boton('retirar', 'Cambiar la propuesta', 'sec');
+    if (s.modoVoto === 'movil') return pantalla(`${h1('Gobierno propuesto')}${gobierno(s)}<p class="suave">Debatid lo que haga falta. Después, el móvil pasa por todos.</p>`, boton('empezarVoto', 'Empezar a votar') + cambiar, { arriba: barra(s) + tablero(s) });
+    const faltan = electores.filter(i => !(i in s.votos)).length;
+    return pantalla(`${h1('¿Aprobáis este gobierno?')}${gobierno(s)}<p class="suave">Debatid y votad todos a la vez con el pulgar. Después, anotad cada voto.</p>
+      ${boton('cuenta', 'Cuenta atrás', '')}
+      <div class="filas">${electores.map(i => `<div class="fila" role="group" aria-label="${nom(i)}"><span>${nom(i)}</span>${[[true, 'Sí'], [false, 'No']].map(([v, t]) => `<button type="button" id="v${i}${t}" data-ac="voto" data-i="${i}" data-v="${v ? 1 : 0}" aria-pressed="${s.votos[i] === v}">${t}</button>`).join('')}</div>`).join('')}</div>`,
+      boton('contar', faltan ? `Faltan ${faltan} por anotar` : 'Contar votos', 'ppal', faltan ? 'disabled' : '') + cambiar, { arriba: barra(s) });
+  }
+
+  function poder(s) {
+    const p = T.poder[s.poder];
+    if (s.poder === 'otear' || s.objetivo !== null) {
+      const otea = s.poder === 'otear';
+      if (!U.abierta) return cortina(s.alcaldia, otea ? 'para ver las tres próximas órdenes' : `para registrar a ${nom(s.objetivo)}`);
+      return pantalla(h1(otea ? 'Las tres próximas órdenes' : `Registras a ${nom(s.objetivo)}`) + tapa(otea ? 'para verlas' : 'para ver su equipo') + '<p class="suave">Después puedes decir la verdad… o no.</p>',
+        boton('cerrarPoder', 'Hecho', 'ppal', U.visto ? '' : 'disabled'), { clase: 'privada' });
+    }
+    return pantalla(`${h1(`${nom(s.alcaldia)}, ${p.pregunta}`)}${gente(s, i => M.puedeSerObjetivo(s, i), () => 'Ya registrado/a')}<p class="nota">${p.nota}</p>`,
+      boton('usarPoder', U.sel === undefined ? 'Elige a alguien' : `${p.boton} ${nom(U.sel)}`, 'ppal', U.sel === undefined ? 'disabled' : ''), { arriba: barra(s) });
+  }
+
+  function fin(s) {
+    const g = s.ganador;
+    return pantalla(`${h1(T.gana[g])}<p>${T.motivo[s.motivo]}</p>
+      <div class="filas">${s.jugadores.map((j, i) => `<div class="fila"><span>${nom(i)}${j.vivo ? '' : ' <span class="nota">(fuera)</span>'}</span><span class="et o-${M.equipo(j)}">${j.papel === 'jefe' ? T.papel.jefe.nombre : T.equipo[j.papel]}</span></div>`).join('')}</div>`,
+      boton('otra', 'Otra partida con los mismos') + `<div class="dos">${boton('nueva', 'Cambiar jugadores', 'sec')}${boton('cronica', 'Ver la crónica', 'sec')}</div>`,
+      { arriba: D.escena({ pueblo: g === 'pueblo' ? 5 : 0, banda: g === 'pueblo' ? 0 : 6, marejada: g === 'pueblo' ? 0 : 2, caja: '0 84 400 190' }) });
+  }
+
+  function juego(s) {
+    if (U.mirar) return mirarPapel(s);
+    if (U.menu) return U.menu === 'cronica' ? cronica(s) : menu(s);
+    if (s.avisos.length) return aviso(s, s.avisos[0]);
+    const elegida = U.sel === undefined;
+    switch (s.fase) {
+      case 'reparto':
+        if (!U.abierta) return cortina(s.visto, `para ver su papel (${s.visto + 1} de ${s.jugadores.length})`);
+        return pantalla(h1(nom(s.visto)) + tapa('para ver tu papel') + '<p class="suave">Que nadie más mire. Podrás volver a verlo desde el menú.</p>', boton('papelVisto', 'Ya lo he visto', 'ppal', U.visto ? '' : 'disabled'), { clase: 'privada' });
+      case 'propuesta':
+        return pantalla(`${h1(`${nom(s.alcaldia)} propone ${T.c.n}`)}${gente(s, i => M.puedeCapitania(s, i), () => 'Último gobierno')}`,
+          boton('proponer', elegida ? 'Elige a alguien' : `Proponer a ${nom(U.sel)}`, 'ppal', elegida ? 'disabled' : ''), { arriba: barra(s) + tablero(s) });
+      case 'votacion': return votacion(s);
+      case 'sesionAlcaldia':
+        if (!U.abierta) return cortina(s.alcaldia, `${T.a.n}: vas a recibir tres órdenes`);
+        return pantalla(`${h1('Descarta una')}${mano(s)}<p class="suave">Las otras dos pasan a ${nom(s.capitania)}. Sin hablar ni hacer gestos.</p>`, boton('descartar', elegida ? 'Toca la que descartas' : 'Descartar esta', 'ppal', elegida ? 'disabled' : ''), { clase: 'privada' });
+      case 'sesionCapitania':
+        if (!U.abierta) return cortina(s.capitania, s.rechazoNegado ? 'Rechazo denegado: tienes que aprobar una' : `${T.c.n}: vas a recibir dos órdenes`);
+        return pantalla(`${h1('Aprueba una')}${mano(s)}<p class="suave">La otra se descarta sin que nadie la vea.</p>`,
+          boton('aprobar', elegida ? 'Toca la que apruebas' : 'Aprobar esta', 'ppal', elegida ? 'disabled' : '') + (M.puedePedirRechazo(s) ? boton('pedirRechazo', 'Pedir que se rechacen las dos', 'sec') : ''), { clase: 'privada' });
+      case 'rechazo':
+        return pantalla(`${h1(`${nom(s.capitania)} pide rechazar las órdenes`)}<p>Decide <b>${nom(s.alcaldia)}</b>. Si acepta, se descartan las dos y avanza ${T.elContador}. Si se niega, ${nom(s.capitania)} tendrá que aprobar una.</p>`,
+          boton('aceptar', 'Aceptar el rechazo') + boton('negar', 'Negarse', 'sec'), { centro: true });
+      case 'poder': return poder(s);
+      default: return fin(s);
+    }
+  }
+
+  const vista = () => U.reglas ? pantalla(h1('Cómo se juega') + T.reglas, boton('cerrarReglas', 'Volver')).replace('class="cuerpo ', 'class="cuerpo texto ')
+    : G.pantalla === 'jugadores' ? jugadores() : G.pantalla === 'juego' && G.partida ? juego(G.partida) : portada();
+
+  function pintar() {
+    const foco = document.activeElement?.id, arriba = app.querySelector('.cuerpo')?.scrollTop || 0;
+    app.innerHTML = vista();
+    const titulo = app.querySelector('h1,[role=heading]'), clave = G.pantalla + (titulo ? titulo.textContent : '') + !!U.abierta;
+    if (clave === clavePantalla) {
+      const c = app.querySelector('.cuerpo');
+      if (c) c.scrollTop = arriba;
+      if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
+    } else titulo?.focus({ preventScroll: true });
+    clavePantalla = clave;
+  }
+
+  // ---------- acciones ----------
+  const limpiar = () => { U = {}; };
+  const jugar = f => (...a) => { f(G.partida, ...a); limpiar(); };
+
+  function repartir() {
+    const n = G.nombres.map(x => x.trim());
+    if (n.some(x => !x)) { U.error = 'Falta algún nombre.'; return; }
+    if (new Set(n.map(x => x.toLowerCase())).size < n.length) { U.error = 'Hay dos nombres iguales.'; return; }
+    G.nombres = n;
+    G.partida = M.crear(n, G.modoVoto);
+    G.pantalla = 'juego';
+    limpiar();
+    despierta();
+  }
+
+  function cuentaAtras() {
+    const caja = document.createElement('div');
+    caja.className = 'cuenta grande'; caja.setAttribute('role', 'alert');
+    app.append(caja);
+    const paso = k => {
+      if (!caja.isConnected) return;
+      if (k === 4) return caja.remove();
+      caja.textContent = ['3', '2', '1', '¡Ya!'][k];
+      try { navigator.vibrate?.(k === 3 ? 250 : 60); } catch { /* sin vibración */ }
+      setTimeout(paso, k === 3 ? 1600 : 800, k + 1);
+    };
+    paso(0);
+  }
+
+  const A = {
+    nueva() { limpiar(); G.pantalla = 'jugadores'; },
+    continuar() { limpiar(); G.pantalla = 'juego'; despierta(); },
+    inicio() { limpiar(); G.pantalla = 'portada'; },
+    reglas() { U.reglas = true; }, cerrarReglas() { U.reglas = false; },
+    anadir() { G.nombres.push(''); U.enfocar = 'n' + (G.nombres.length - 1); },
+    quitar(i) { G.nombres.splice(i, 1); },
+    subir(i) { [G.nombres[i - 1], G.nombres[i]] = [G.nombres[i], G.nombres[i - 1]]; U.enfocar = 's' + (i - 1); },
+    modo(k) { G.modoVoto = k; }, tema(k) { G.tema = k; ambientar(); },
+    repartir, otra: repartir,
+    menu() { limpiar(); U.menu = 'menu'; }, cronica() { U.menu = 'cronica'; },
+    papel() { limpiar(); U.mirar = {}; }, soy(i) { U.mirar = { i }; },
+    volver() { const m = U.menu === 'cronica' && G.partida.fase !== 'fin'; limpiar(); if (m) U.menu = 'menu'; },
+    abandonar() { if (!U.seguro) { U.seguro = true; return; } limpiar(); G.partida = null; G.pantalla = 'portada'; },
+    abrir() { U.abierta = true; }, elegir(i) { U.sel = i; }, papeleta(k) { U.sel = String(k); },
+    seguir: jugar(s => s.avisos.shift()),
+    papelVisto: jugar(M.papelVisto),
+    proponer() { M.proponer(G.partida, U.sel); limpiar(); },
+    retirar: jugar(M.retirarPropuesta),
+    voto(i, v) { G.partida.votos[i] = v === '1'; },
+    contar: jugar(s => M.votar(s, s.votos)),
+    empezarVoto() { U.votando = true; },
+    guardarVoto() {
+      const s = G.partida;
+      s.votos[U.votante] = U.sel === '1';
+      limpiar(); U.votando = true;
+      if (M.vivos(s).every(i => i in s.votos)) { M.votar(s, s.votos); limpiar(); }
+    },
+    descartar() { M.descartar(G.partida, U.sel); limpiar(); },
+    aprobar() { M.aprobar(G.partida, U.sel); limpiar(); },
+    pedirRechazo: jugar(M.pedirRechazo),
+    aceptar: jugar(s => M.responderRechazo(s, true)), negar: jugar(s => M.responderRechazo(s, false)),
+    usarPoder() { M.usarPoder(G.partida, U.sel); limpiar(); },
+    cerrarPoder: jugar(M.cerrarPoder),
+  };
+
+  app.addEventListener('click', e => {
+    const b = e.target.closest('[data-ac]');
+    if (!b || b.disabled) return;
+    const { ac, i, v } = b.dataset;
+    if (ac === 'cuenta') return cuentaAtras();
+    A[ac](i === undefined || ac === 'modo' || ac === 'tema' ? i : Number(i), v);
+    guardar();
+    pintar();
+    if (U.enfocar) { document.getElementById(U.enfocar)?.focus(); delete U.enfocar; }
+  });
+
+  app.addEventListener('input', e => {
+    if (e.target.dataset.n === undefined) return;
+    G.nombres[e.target.dataset.n] = e.target.value;
+    U.error = ''; document.getElementById('error').textContent = '';
+    guardar();
+  });
+  app.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.dataset.n !== undefined) document.getElementById('n' + (Number(e.target.dataset.n) + 1))?.focus();
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.dataset.tapa !== undefined) { e.preventDefault(); if (!e.repeat) destapar(e.target); }
+  });
+
+  // Mantener pulsado para ver
+  let destapada = null, cubierta = '';
+  function destapar(t) {
+    if (destapada) return;
+    destapada = t; cubierta = t.innerHTML;
+    t.innerHTML = secreto(); t.classList.add('ver');
+    U.visto = true;
+  }
+  function tapar() {
+    if (!destapada) return;
+    destapada.innerHTML = cubierta; destapada.classList.remove('ver'); destapada = null;
+    app.querySelector('.pie .ppal')?.removeAttribute('disabled');
+  }
+  app.addEventListener('pointerdown', e => { const t = e.target.closest('[data-tapa]'); if (t) destapar(t); });
+  app.addEventListener('contextmenu', e => { if (e.target.closest('[data-tapa]')) e.preventDefault(); });
+  for (const x of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(x, tapar);
+  window.addEventListener('keyup', tapar);
+
+  // Pantalla encendida durante la partida y secretos tapados al salir de la aplicación
+  async function despierta() { try { await navigator.wakeLock?.request('screen'); } catch { /* no disponible */ } }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { if (G.pantalla === 'juego') despierta(); return; }
+    tapar();
+    if (U.abierta) { U.abierta = false; U.sel = undefined; U.visto = false; pintar(); }
+  });
+
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => G);
+  const arrancar = d => { cargar(d && d.pantalla ? d : null); ambientar(); pintar(); };
+  hot?.ready ? hot.ready(arrancar) : arrancar(hot?.data);
+}

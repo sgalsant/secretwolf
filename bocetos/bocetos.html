@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Bocetos de SecretWolf</title><style>
+@font-face{font-family:PH;src:url(patrick-hand.woff2)}
+*{box-sizing:border-box}body{margin:0;padding:36px;background:#fff;color:#222;font:18px/1.25 PH,sans-serif}
+h1{font-size:44px;margin:0}h2{font-size:28px;margin:34px 0 14px;border-bottom:2px solid #222}
+.fila{display:flex;flex-wrap:wrap;gap:26px}.p{width:236px}.p>b{display:block;font-size:20px;margin-bottom:6px}
+.t{height:530px;border:3px solid #222;border-radius:26px;padding:16px 13px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.p p{margin:8px 0 0;font-size:16px;color:#444}.t.o{background:#e4e4e4}
+.c{border:2px solid #222;border-radius:9px;padding:6px 9px;background:#fff}.c.s{background:#cfcfcf}.c.d{border-style:dashed;color:#888}
+.bt{border:2px solid #222;border-radius:12px;padding:9px;text-align:center;background:#222;color:#fff}.bt.v{background:#fff;color:#222}
+.g{flex:1}.r{display:flex;gap:7px}.r>*{flex:1;text-align:center}.h{font-size:25px;line-height:1.05}.m{text-align:center}
+.x{border:2px solid #222;background:repeating-linear-gradient(45deg,#fff 0 8px,#ddd 8px 10px);display:grid;place-items:center;text-align:center;border-radius:9px}
+.k{height:30px;border:2px solid #222;border-radius:5px;font-size:14px;padding:3px 0}.k.f{background:#222;color:#fff}
+.carta{height:120px;border:2px solid #222;border-radius:9px;display:grid;place-items:center;background:#fff}.carta.s{outline:4px solid #222}
+</style></head><body><h1>SecretWolf: bocetos de pantallas</h1>
+<div>Un solo móvil que pasa de mano en mano. <b>Fondo gris = pantalla privada</b> (solo la mira quien tiene el móvil). Fondo blanco = la ve toda la mesa.</div>
+<div id="z"></div><script>{
+const c=(t,k='')=>`<div class="c ${k}">${t}</div>`,b=(t,k='')=>`<div class="bt ${k}">${t}</div>`,r=(...a)=>`<div class="r">${a.join('')}</div>`,
+h=t=>`<div class="h">${t}</div>`,g='<div class="g"></div>',x=(t,a)=>`<div class="x" style="height:${a}px"><span style="background:#fff;padding:0 6px">${t}</span></div>`,
+k=(t,f='')=>`<div class="k ${f}">${t}</div>`,ca=(t,f='')=>`<div class="carta ${f}">${t}</div>`,m=t=>`<div class="m">${t}</div>`;
+const cort=(n,q)=>[g,m('Pasa el móvil a'),`<div class="h m" style="font-size:40px">${n}</div>`,m(q),g,b(`Soy ${n}`)];
+const F=[["Antes de jugar",[
+["1. Portada",0,[x('dibujo de la<br>ambientación',215),h('SecretWolf'),b('Nueva partida'),b('Continuar partida','v'),b('Reglas','v')],"«Continuar» solo sale si hay una partida a medias."],
+["2. Jugadores",0,[h('¿Quién juega?'),c('1 Ana &nbsp; ↑ ✕'),c('2 Bruno &nbsp; ↑ ✕'),c('…'),c('+ Añadir (5 a 10)','d'),'Ambientación:',r(c('Lobos','s'),c('Faro')),'Votar:',r(c('Con el pulgar','s'),c('Pasando el móvil')),g,b('Repartir papeles')],"En el orden de la mesa. Recuerda los nombres de la última vez."],
+["3. Cortina",1,cort('Ana','para ver tu papel'),"Se repite antes de cualquier secreto."],
+["4. Tu papel",1,[h('Ana'),x('mantén pulsado<br>para ver tu papel',250),c('Lo que sabes: …'),g,b('Ya lo he visto')],"Al soltar se tapa. Mismo formato y color para todos los papeles."]]],
+["Elegir gobierno",[
+["5. Mesa y propuesta",0,[r('Ronda 4','menú ⋯'),x('escena: casas con luz<br>y lobos que se acercan',95),r(...'11000'.split('').map(i=>k('C',+i?'f':''))),r(...'111000'.split('').map(i=>k('L',+i?'f':''))),'Luna ● ○ ○',h('Bruno propone Alguacil'),r(c('Ana','s'),c('Carla')),r(c('Dani','d'),c('Eva')),g,b('Proponer a Ana')],"Tablero siempre visible. En discontinuo, quien no puede salir elegido."],
+["6a. Votar con el pulgar",0,[h('¿Bruno y Ana?'),m('Debatid. Después, todos a la vez:'),`<div class="h m" style="font-size:80px">3·2·1</div>`,c('Ana &nbsp; [Sí] [No]'),c('Bruno &nbsp; [Sí] [No]'),c('Carla &nbsp; [Sí] [No]'),g,b('Contar votos')],"Lo rápido: un solo paso de móvil por votación."],
+["6b. Votar en secreto",1,[h('Carla, ¿apruebas este gobierno?'),c('Alcalde: Bruno'),c('Alguacil: Ana'),g,r(ca('Sí','s'),ca('No')),g,b('Guardar voto')],"Alternativa pasando el móvil, con cortina entre votos."],
+["7. Resultado",0,[h('Gobierno elegido'),`<div class="h m" style="font-size:64px">4 – 2</div>`,r(c('Sí<br>Ana<br>Bruno<br>Eva<br>Fran'),c('No<br>Carla<br>Dani')),c('Ana no es el Lobo Alfa'),g,b('Continuar')],"Si hay rechazo, sube la Luna. A la tercera, Luna llena."]]],
+["Sesión de órdenes",[
+["8. Alcalde",1,[h('Bruno, descarta una'),r(ca('Camp.'),ca('Lobos','s'),ca('Lobos')),m('Las otras dos pasan a Ana.'),g,b('Descartar esta')],"Antes, cortina. Sin hablar."],
+["9. Alguacil",1,[h('Ana, aprueba una'),r(ca('Camp.','s'),ca('Lobos')),m('La otra se descarta.'),g,b('Aprobar esta'),b('Pedir rechazo','v')],"El rechazo solo aparece con 5 lobunas."],
+["10. ¿Rechazar?",0,[h('Ana quiere rechazar las órdenes'),m('Decide Bruno, en voz alta.'),g,b('Aceptar el rechazo'),b('Negarse','v')],"Si se niega, vuelve a la pantalla 9 sin esa opción."],
+["11. Orden aprobada",0,[g,x('orden lobuna<br>(carta grande)',190),h('Orden lobuna: van 3'),m('Bruno gana un poder: otear'),g,b('Usar el poder')],"Momento público, a pantalla completa."]]],
+["Poderes y final",[
+["12. Elegir a alguien",0,[h('Bruno, ¿a quién destierras?'),r(c('Ana'),c('Carla','s')),r(c('Dani','d'),c('Eva')),m('No se sabrá su papel, salvo que sea el Lobo Alfa.'),g,b('Desterrar a Carla')],"La misma pantalla sirve para registrar y ceder el mando."],
+["13. Registrar",1,[h('Bruno registra a Eva'),x('mantén pulsado<br>para ver su equipo',220),m('Puedes decir la verdad… o no.'),g,b('Hecho')],"Con cortina. Muestra equipo, nunca el papel."],
+["14. Otear",1,[h('Próximas tres órdenes'),x('mantén pulsado',60),r(ca('1.ª'),ca('2.ª'),ca('3.ª')),g,b('Hecho')],"Con cortina. No cambia el orden."],
+["15. Fin",0,[x('escena final',120),h('Ganan los Campesinos'),m('El Lobo Alfa ha sido desterrado.'),c('Ana: Campesinos'),c('Carla: Lobo Alfa'),c('Eva: Lobos'),g,b('Otra partida, mismos jugadores'),b('Cambiar jugadores','v')],"Se revelan todos los papeles."],
+["16. Menú",0,[h('Menú'),b('Ver mi papel otra vez','v'),b('Crónica de la partida','v'),b('Reglas','v'),g,b('Abandonar partida','v')],"La crónica guarda cada gobierno, sus votos y la orden que salió."]]]];
+z.innerHTML=F.map(([t,p])=>`<h2>${t}</h2><div class="fila">${p.map(([n,o,l,d])=>`<div class="p"><b>${n}</b><div class="t ${o?'o':''}">${l.join('')}</div><p>${d}</p></div>`).join('')}</div>`).join('')}
+</script></body></html>
