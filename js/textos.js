@@ -46,6 +46,11 @@
       },
       poder,
       motivo: { 'ordenes-pueblo': t.final.pueblo, 'ordenes-banda': t.final.banda, 'jefe-elegido': `${jefe.El} ha salido elegido ${c.como}.`, 'jefe-desterrado': `${jefe.El} ha sido desterrado.` },
+      instalar: `
+<p>En iPhone y iPad se hace desde el navegador:</p>
+<ol><li>Toca <b>Compartir</b>, el cuadrado con una flecha hacia arriba. Si no lo ves, está en el menú <b>···</b>.</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Toca <b>Añadir</b>.</li></ol>
+<p>El juego se abrirá desde su icono, a pantalla completa. Con un solo móvil, también sin conexión.</p>
+<p class="nota">Para entrar en una sala desde la aplicación, escribe el código: el QR se abre en el navegador.</p>`,
       reglas: `
 <h2>De qué va</h2><p>${t.historia}</p>
 <h2>Cómo se gana</h2>

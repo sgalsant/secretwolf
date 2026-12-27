@@ -3,13 +3,15 @@
 Juego de papeles ocultos para 5 a 10 personas, con **un solo móvil** que pasa de mano en mano o con **un móvil por persona**.
 Los Campesinos eligen cada ronda Alcalde y Alguacil mientras los Lobos infiltrados protegen al Lobo Alfa.
 
-**Jugar:** https://sgalsant.github.io/secretwolf/
+**Jugar:** https://sgalsant.github.io/secretwolf/ (se puede instalar en el móvil con el botón «Instalar»)
 
 HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abriendo `index.html`.
 
 - `REGLAS.md`: reglas y decisiones de diseño.
 - `CONEXION.md`: cómo funciona el modo de un móvil por persona: conexión, privacidad y seguridad.
 - `prueba/`: [banco de pruebas](https://sgalsant.github.io/secretwolf/prueba/) con todos los móviles de una sala en la misma página.
+- `manifest.webmanifest`, `sw.js`, `js/instalar.js` e `iconos/`: instalación como aplicación y uso sin conexión. Un archivo nuevo del juego hay que añadirlo también a la lista de `sw.js`.
+- `montar.sh`: prepara la web que se publica.
 - `bocetos/`: bocetos de las pantallas, de un solo móvil y de un móvil por persona.
 - `js/motor.js`: reglas del juego. `js/app.js`: interfaz. `js/textos.js` y `js/dibujos.js`: textos e ilustraciones.
 - `js/sala.js` y `js/qr.js`: modo de un móvil por persona. `servidor/` y `wrangler.jsonc`: su servidor, en Cloudflare.
@@ -22,6 +24,7 @@ node pruebas/secretos.js      # nadie ve lo que no le toca (necesita Playwright)
 node pruebas/interfaz.js      # partidas completas (necesita Playwright)
 node pruebas/salas.js         # un móvil por persona; dentro explica cómo arrancar el servidor local
 node pruebas/banco.js         # el banco de pruebas
+node pruebas/instalar.js      # instalación, uso sin conexión y cambio de versión
 ```
 
 ## Publicar una versión

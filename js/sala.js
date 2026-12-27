@@ -169,10 +169,10 @@ window.crearSala = function (k) {
       expulsado: ['Ya no estás en la sala', 'El anfitrión te ha quitado de la lista. Si es un error, vuelve a entrar con el código.'],
       libre: ['Tu sitio ha quedado libre', `El anfitrión lo ha dejado libre para otro móvil. Si sigues jugando, vuelve a ocuparlo con el código ${L.codigo}.`, 'volverEntrar', 'Volver a entrar'],
       exceso: ['Se ha cortado la conexión', 'Han llegado demasiadas jugadas seguidas desde este móvil. Espera un momento.', 'seguirAqui', 'Volver a entrar'],
-      version: ['Hay una versión nueva del juego', 'Recarga la página para seguir. Tu sitio está guardado.', 'recargar', 'Recargar'],
+      version: ['Hay una versión nueva del juego', 'Actualízalo para seguir. Tu sitio está guardado.', 'recargar', 'Actualizar'],
       otra: ['La sala está abierta en otra ventana', 'Cada sitio solo puede estar abierto en una a la vez.', 'seguirAqui', 'Seguir aquí'],
     }[L.motivo] || ['Has salido de la sala', ''];
-    return pantalla(`${h1(titulo)}<p>${texto}</p>`, (ac ? boton(ac, b) : '') + boton('salirInicio', 'Ir al inicio', ac ? 'sec' : 'ppal'), { centro: true });
+    return pantalla(`${h1(titulo)}<p>${texto}</p>`, (ac ? boton(ac, L.ocupado ? 'Actualizando…' : b, 'ppal', L.ocupado ? 'disabled' : '') : '') + boton('salirInicio', 'Ir al inicio', ac ? 'sec' : 'ppal'), { centro: true });
   }
 
   function espera() {
@@ -314,7 +314,7 @@ window.crearSala = function (k) {
     sitio(i) { L.sitio = i; }, ocupar() { solicitar('/entrar', { codigo: L.codigo, sitio: L.sitio }); },
     salirInicio() { if (L.pantalla === 'fuera' && !CONSERVAN.includes(L.motivo)) olvidar(); cortar(); L = { pantalla: null }; k.limpiar(); },
     volverEntrar() { L = { pantalla: 'entrar', codigo: L.codigo }; },
-    recargar() { location.reload(); }, seguirAqui() { L = { pantalla: 'sala' }; V = null; conectar(); },
+    recargar() { L.ocupado = true; window.Instalar ? window.Instalar.recargar() : location.reload(); }, seguirAqui() { L = { pantalla: 'sala' }; V = null; conectar(); },
     mover(i) {
       const { U } = k, de = U.mueve;
       if (de === undefined) { U.mueve = i; return; }

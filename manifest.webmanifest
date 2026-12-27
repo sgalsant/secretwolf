@@ -1,0 +1,19 @@
+{
+  "id": "/secretwolf/",
+  "name": "SecretWolf",
+  "short_name": "SecretWolf",
+  "description": "Juego de papeles ocultos para 5 a 10 personas, con un móvil o con uno por persona.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a1726",
+  "theme_color": "#3a1726",
+  "categories": ["games"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/icono-lleno-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

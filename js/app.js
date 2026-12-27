@@ -1,7 +1,7 @@
 /* Interfaz de SecretWolf: pinta la pantalla que toca según el estado y traduce los toques en jugadas. */
 {
   'use strict';
-  const M = window.Motor, D = window.Dibujos, T = window.Textos, app = document.getElementById('app');
+  const M = window.Motor, D = window.Dibujos, T = window.Textos, I = window.Instalar, app = document.getElementById('app');
   const CLAVE = 'secretwolf.v1', LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000, ESPERA = 3; // ESPERA: segundos que hay que mantener pulsado
   const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', conCodigo: true, partida: null });
   let G = vacio();
@@ -101,7 +101,7 @@
   function portada() {
     return `<div class="portada" style="display:contents">${D.escena({ pueblo: 3, banda: 1, luna: 1, caja: '0 20 400 350', titulo: T.dibujo, portada: true })}
       <h1 tabindex="-1">${T.titulo}</h1><p>${T.lema} De 5 a 10 personas, cada una con su móvil o todas con uno.</p>
-      <div class="pie">${S.guardada ? boton('salaVolver', `Volver a la sala ${S.guardada}`) : ''}${S.puedeCrear ? `<div class="dos">${boton('salaCrear', 'Crear una sala', S.guardada ? 'sec' : 'ppal')}${boton('salaEntrar', 'Entrar en una', S.guardada ? 'sec' : 'ppal')}</div>` : boton('salaEntrar', 'Entrar en una sala', S.guardada ? 'sec' : 'ppal')}${boton('nueva', 'Jugar con un solo móvil', 'sec')}${boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
+      <div class="pie">${S.guardada ? boton('salaVolver', `Volver a la sala ${S.guardada}`) : ''}${S.puedeCrear ? `<div class="dos">${boton('salaCrear', 'Crear una sala', S.guardada ? 'sec' : 'ppal')}${boton('salaEntrar', 'Entrar en una', S.guardada ? 'sec' : 'ppal')}</div>` : boton('salaEntrar', 'Entrar en una sala', S.guardada ? 'sec' : 'ppal')}${boton('nueva', 'Jugar con un solo móvil', 'sec')}${I?.puede ? `<div class="dos">${boton('reglas', 'Cómo se juega', 'sec')}${boton('instalar', 'Instalar', 'sec')}</div>` : boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
   }
 
   function jugadores() {
@@ -227,6 +227,7 @@
   }
 
   const vista = () => U.reglas ? pantalla(h1('Cómo se juega') + T.reglas, boton('cerrarReglas', 'Volver')).replace('class="cuerpo ', 'class="cuerpo texto ')
+    : U.instalar ? pantalla(h1('Instalar en este móvil') + T.instalar, boton('cerrarInstalar', 'Volver')).replace('class="cuerpo ', 'class="cuerpo texto ')
     : S.activa ? S.vista() : G.pantalla === 'jugadores' ? jugadores() : G.pantalla === 'juego' && G.partida ? juego(G.partida) : portada();
 
   function pintar() {
@@ -253,6 +254,10 @@
     if (pintar()) pintadaRed = performance.now();
     if (S.activa) despierta();
   }
+
+  /* Una versión nueva entra sola, pero nunca a mitad de una partida ni mientras se escriben los nombres. */
+  const enPortada = () => G.pantalla === 'portada' && !S.activa && !U.reglas && !U.instalar;
+  function alDia() { if (I?.nueva && enPortada()) location.reload(); }
 
   // ---------- acciones ----------
   const limpiar = () => { U = {}; };
@@ -289,6 +294,7 @@
     nueva() { limpiar(); G.partida = null; G.pantalla = 'jugadores'; },
     inicio() { limpiar(); G.pantalla = 'portada'; },
     reglas() { U.reglas = true; }, cerrarReglas() { U.reglas = false; },
+    instalar() { if (!I.pedir()) U.instalar = true; }, cerrarInstalar() { U.instalar = false; },
     anadir() { G.nombres.push(''); U.enfocar = 'n' + (G.nombres.length - 1); },
     quitar(i) { G.nombres.splice(i, 1); },
     subir(i) { [G.nombres[i - 1], G.nombres[i]] = [G.nombres[i], G.nombres[i - 1]]; U.enfocar = 's' + (i - 1); },
@@ -347,6 +353,7 @@
     ((S.activa && S.acciones[ac]) || A[ac])(i === undefined || ac === 'modo' ? i : Number(i), v);
     guardar();
     pintar();
+    alDia();
     if (U.enfocar) { document.getElementById(U.enfocar)?.focus(); delete U.enfocar; }
   });
 
@@ -418,6 +425,7 @@
     limpiar, get U() { return U; },
   });
   Object.assign(A, S.entrada);
+  I?.alCambiar(() => { if (enPortada()) { pintar(); alDia(); } });
 
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => G);
