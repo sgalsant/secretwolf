@@ -130,7 +130,8 @@ Con 5 órdenes lobunas aprobadas, el Alguacil puede pedir el rechazo de las dos 
 - La pantalla del papel tiene el **mismo formato para todos**, para no delatar a nadie por lo que tarda.
 - **Votación**, a elegir al empezar: *con el pulgar* (cuenta atrás, todos a la vez, y se anota en
   el móvil) o *pasando el móvil* (cada voto en secreto y se revelan juntos).
-- La partida se guarda en el móvil y se puede continuar tras cerrarla.
+- **Solo hay una partida, la actual**, y acaba cuando gana un equipo o cuando se cancela desde el menú.
+  Si la página se recarga por accidente, se vuelve directamente a ella.
 
 **Lo que no cubre:** la partida está en el almacenamiento del navegador sin cifrar. Quien conecte el
 móvil a un ordenador y sepa usar las herramientas de desarrollo podría leerla.

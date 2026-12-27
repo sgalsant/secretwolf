@@ -20,7 +20,7 @@ h=t=>`<div class="h">${t}</div>`,g='<div class="g"></div>',x=(t,a)=>`<div class=
 k=(t,f='')=>`<div class="k ${f}">${t}</div>`,ca=(t,f='')=>`<div class="carta ${f}">${t}</div>`,m=t=>`<div class="m">${t}</div>`;
 const cort=(n,q)=>[g,m('Pasa el móvil a'),`<div class="h m" style="font-size:40px">${n}</div>`,m(q),g,b(`Soy ${n}`)];
 const F=[["Antes de jugar",[
-["1. Portada",0,[x('dibujo: lobo con<br>piel de cordero',215),h('SecretWolf'),b('Nueva partida'),b('Continuar partida','v'),b('Reglas','v')],"«Continuar» solo sale si hay una partida a medias."],
+["1. Portada",0,[x('dibujo: lobo con<br>piel de cordero',215),h('SecretWolf'),b('Nueva partida'),b('Reglas','v')],"Si hay una partida en curso, se abre directamente en ella."],
 ["2. Jugadores",0,[h('¿Quién juega?'),c('1 Ana &nbsp; ↑ ✕'),c('2 Bruno &nbsp; ↑ ✕'),c('…'),c('+ Añadir (5 a 10)','d'),'Votar:',r(c('Con el pulgar','s'),c('Pasando el móvil')),g,b('Repartir papeles')],"En el orden de la mesa. Recuerda los nombres de la última vez."],
 ["3. Cortina",1,cort('Ana','para ver tu papel'),"Se repite antes de cualquier secreto."],
 ["3b. Código personal",1,[h('Código de Ana'),m('● ● ○ ○'),r(c(1),c(2),c(3)),r(c(4),c(5),c(6)),r(c(7),c(8),c(9)),r('',c(0),c('⌫')),g,b('He olvidado mi código','v')],"Se elige al recibir el papel. Cambiarlo avisa a toda la mesa."],
@@ -40,6 +40,6 @@ const F=[["Antes de jugar",[
 ["13. Registrar",1,[h('Bruno registra a Eva'),x('mantén pulsado<br>para ver su equipo',220),m('Puedes decir la verdad… o no.'),g,b('Hecho')],"Con cortina. Muestra equipo, nunca el papel."],
 ["14. Otear",1,[h('Próximas tres órdenes'),x('mantén pulsado',60),r(ca('1.ª'),ca('2.ª'),ca('3.ª')),g,b('Hecho')],"Con cortina. No cambia el orden."],
 ["15. Fin",0,[x('escena final',120),h('Ganan los Campesinos'),m('El Lobo Alfa ha sido desterrado.'),c('Ana: Campesinos'),c('Carla: Lobo Alfa'),c('Eva: Lobos'),g,b('Otra partida, mismos jugadores'),b('Cambiar jugadores','v')],"Se revelan todos los papeles."],
-["16. Menú",0,[h('Menú'),b('Ver mi papel otra vez','v'),b('Crónica de la partida','v'),b('Reglas','v'),g,b('Abandonar partida','v')],"La crónica guarda cada gobierno, sus votos y la orden que salió."]]]];
+["16. Menú",0,[h('Menú'),b('Ver mi papel otra vez','v'),b('Crónica de la partida','v'),b('Reglas','v'),g,b('Cancelar partida','v')],"La crónica guarda cada gobierno, sus votos y la orden que salió."]]]];
 z.innerHTML=F.map(([t,p])=>`<h2>${t}</h2><div class="fila">${p.map(([n,o,l,d])=>`<div class="p"><b>${n}</b><div class="t ${o?'o':''}">${l.join('')}</div><p>${d}</p></div>`).join('')}</div>`).join('')}
 </script></body></html>

@@ -26,7 +26,7 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
     await p.tap('#v-' + modo); await p.tap('#g-' + (n === 8 ? 0 : 1)); await revisa(); await foto('jugadores'); await p.tap('#b-repartir');
     let pasos = 0;
     for (; pasos < 1500; pasos++) {
-      const t = await revisa(), s = await p.evaluate(() => JSON.parse(localStorage['pieldecordero.v1']).partida);
+      const t = await revisa(), s = await p.evaluate(() => JSON.parse(localStorage['secretwolf.v1']).partida);
       const k = s.avisos.length ? 'aviso-' + s.avisos[0].tipo + (s.avisos[0].poder ? '-poder' : '') : s.fase + (s.poder ? '-' + s.poder : '');
       if (s.fase === 'fin' && !s.avisos.length) { await foto('fin-' + s.ganador); fines[s.motivo] = (fines[s.motivo] || 0) + 1; await p.tap('#b-cronica'); await foto('cronica'); await p.tap('#b-volver'); break; }
       if (pasos % 37 === 36) { await p.reload(); continue; }

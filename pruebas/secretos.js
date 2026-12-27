@@ -1,6 +1,6 @@
 // Comprueba que nadie ve lo que no le toca: node pruebas/secretos.js
 const { chromium, devices } = require('playwright'), path = require('path'), assert = require('node:assert/strict');
-const M = require('../js/motor.js'), CLAVE = 'pieldecordero.v1';
+const M = require('../js/motor.js'), CLAVE = 'secretwolf.v1';
 (async () => {
   const b = await chromium.launch(), { defaultBrowserType, ...d } = devices['iPhone 13'], url = 'file://' + path.resolve(__dirname, '../index.html');
   const abrir = async (prepara) => {
@@ -73,19 +73,27 @@ const M = require('../js/motor.js'), CLAVE = 'pieldecordero.v1';
       await p.clock.runFor(800); await p.tap('#b-abrir'); await marcar(p, '12341235'); assert.equal(await hay(p, '#tapa'), 0);
       await marcar(p, '12341234'); assert.equal(await hay(p, '#tapa'), 1);
     },
-    'una partida guardada antes de haber códigos sigue funcionando': async () => {
-      const p = await abrir(s => { sesion(s); s.avisos = []; delete s.codigos; delete s.cambios; });
+    'sin código personal, basta la cortina': async () => {
+      const p = await abrir(s => { sesion(s); s.avisos = []; s.codigos = null; });
       await p.clock.runFor(800); await p.tap('#b-abrir'); assert.equal(await hay(p, '.carta'), 3);
     },
   };
-  pruebas['una partida guardada con la V1.0 se puede continuar'] = async () => {
-    const p = await abrir(s => {
-      sesion(s); s.avisos = []; s.marejada = s.luna; s.alcaldia = s.alcalde; s.capitania = s.alguacil; s.fase = 'sesionAlcaldia';
-      delete s.luna; delete s.alcalde; delete s.alguacil;
-    });
-    assert.match(await p.textContent('.cortina'), /Ana/);
-    await p.clock.runFor(800); await p.tap('#b-abrir'); await marcar(p, '1111'); await p.tap('#c0'); await p.tap('.pie .ppal');
-    assert.match(await p.textContent('.cortina'), /Bruno/);
+  pruebas['recargar vuelve a la partida actual, y solo acaba al terminar o cancelar'] = async () => {
+    const p = await abrir(), guardada = () => p.evaluate(k => JSON.parse(localStorage[k]).partida, CLAVE);
+    await p.reload(); assert.equal(await hay(p, '.tablero'), 1);
+    await p.tap('#b-menu'); await p.tap('#b-cancelar'); await p.tap('#b-volver'); assert.ok(await guardada(), 'arrepentirse no la borra');
+    await p.tap('#b-menu'); await p.tap('#b-cancelar'); await p.tap('#b-cancelarSi');
+    assert.equal(await guardada(), null); assert.equal(await hay(p, '.portada'), 1);
+    await p.reload(); assert.equal(await hay(p, '#b-nueva'), 1); assert.doesNotMatch(await p.textContent('#app'), /Continuar/);
+  };
+  pruebas['se puede cancelar durante el reparto y volver atrás desde el teclado'] = async () => {
+    const p = await abrir(s => { s.fase = 'reparto'; });
+    await p.clock.runFor(800); await p.tap('#b-abrir'); await p.tap('#k1'); await p.tap('#b-atras'); assert.ok(await hay(p, '.cortina'));
+    await p.tap('#b-menu'); assert.equal(await hay(p, '#b-papel'), 0); await p.tap('#b-cancelar'); await p.tap('#b-cancelarSi'); assert.equal(await hay(p, '.portada'), 1);
+  };
+  pruebas['una partida terminada no vuelve a abrirse'] = async () => {
+    const p = await abrir(s => { s.fase = 'fin'; s.ganador = 'pueblo'; s.motivo = 'jefe-desterrado'; });
+    assert.equal(await hay(p, '.portada'), 1);
   };
   let mal = 0;
   await Promise.all(Object.entries(pruebas).map(async ([n, f]) => { try { await f(); console.log('ok   ' + n); } catch (e) { mal++; console.log('MAL  ' + n + '\n' + e.message); } }));

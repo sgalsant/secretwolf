@@ -2,7 +2,7 @@
 {
   'use strict';
   const M = window.Motor, D = window.Dibujos, T = window.Textos, app = document.getElementById('app');
-  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000, ESPERA = 3; // ESPERA: segundos que hay que mantener pulsado
+  const CLAVE = 'secretwolf.v1', LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000, ESPERA = 3; // ESPERA: segundos que hay que mantener pulsado
   const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', conCodigo: true, partida: null });
   let G = vacio();
   let U = {}; // lo efímero: qué está destapado o seleccionado. Nunca se guarda.
@@ -10,11 +10,12 @@
 
   // ---------- guardado ----------
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin almacenamiento */ } };
-  // Partidas guardadas con la V1.0: usaban otros nombres internos
-  const ANTIGUOS = { marejada: 'luna', temporal: 'lunaLlena', alcaldia: 'alcalde', capitania: 'alguacil', sesionAlcaldia: 'sesionAlcalde', sesionCapitania: 'sesionAlguacil' };
-  const actualizar = json => Object.entries(ANTIGUOS).reduce((x, [de, a]) => x && x.replaceAll(`"${de}":`, `"${a}":`).replaceAll(`:"${de}"`, `:"${a}"`), json);
+  /* Solo existe la partida actual: si la página se recarga, se vuelve a ella hasta que acabe o se cancele. */
   function cargar(copia) {
-    try { G = Object.assign(vacio(), JSON.parse(actualizar(localStorage.getItem(CLAVE))) || copia || {}); } catch { G = Object.assign(vacio(), copia || {}); }
+    try { G = Object.assign(vacio(), JSON.parse(localStorage.getItem(CLAVE)) || copia || {}); } catch { G = Object.assign(vacio(), copia || {}); }
+    const s = G.partida;
+    if (s && s.fase === 'fin' && !s.avisos.length) G.partida = null;
+    if (G.partida) G.pantalla = 'juego'; else if (G.pantalla === 'juego') G.pantalla = 'portada';
   }
 
   // ---------- piezas ----------
@@ -41,7 +42,7 @@
       <div class="mar"><span>${T.contador}${puntos(s.luna)}</span><span>${ordinal(s.banda + 1)} ${T.orden.banda}: <b>${siguiente}</b></span></div>${cambiados(s, s.ronda - 1)}</div></section>`;
   }
 
-  const cambiados = (s, desde) => (s.cambios || []).filter(x => x.ronda >= desde).map(x => `<p class="alerta">Ronda ${x.ronda}: se ha cambiado el código de <b>${nom(x.i)}</b></p>`).join('');
+  const cambiados = (s, desde) => s.cambios.filter(x => x.ronda >= desde).map(x => `<p class="alerta">Ronda ${x.ronda}: se ha cambiado el código de <b>${nom(x.i)}</b></p>`).join('');
 
   function gente(s, permitido, motivo) {
     return `<div class="gente">${s.jugadores.map((j, i) => {
@@ -65,11 +66,11 @@
     return pantalla(`${h1(titulo)}<p class="${U.fallo ? '' : 'suave'}" role="status">${nota}</p>
       <div class="cifras" role="img" aria-label="${n} de ${CIFRAS} cifras">${Array.from({ length: CIFRAS }, (_, k) => `<i class="${k < n ? 'si' : ''}"></i>`).join('')}</div>
       <div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => tecla(d)).join('')}<span></span>${tecla(0)}${tecla(-1, '⌫')}</div>`,
-      tiene ? boton('olvido', 'He olvidado mi código', 'sec') : '', { clase: 'privada', centro: true });
+      (tiene ? boton('olvido', 'He olvidado mi código', 'sec') : '') + boton('atras', 'Volver', 'sec'), { clase: 'privada', centro: true });
   }
 
   const cortina = (i, para, ac = 'abrir') => pantalla(`<p>Pasa el móvil a</p><div class="grande" role="heading" aria-level="1" tabindex="-1">${nom(i)}</div><p class="suave">${para}</p>`,
-    boton(ac, `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true });
+    boton(ac, `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true, arriba: barra(G.partida) });
   const tapa = texto => `<button type="button" id="tapa" class="tapa" data-tapa><span>Mantén pulsado ${ESPERA} segundos<br>${texto}</span></button>`;
   const carta = (o, extra = '') => `${D[o]}${T.equipo[o]}${extra}`;
   const mano = s => `<div class="cartas">${s.mano.map((o, i) => `<button type="button" id="c${i}" class="carta" data-ac="elegir" data-i="${i}" aria-pressed="${U.sel === i}">${carta(o)}</button>`).join('')}</div>`;
@@ -93,14 +94,13 @@
 
   // ---------- pantallas ----------
   function portada() {
-    const s = G.partida, viva = s && s.fase !== 'fin';
     return `<div class="portada" style="display:contents">${D.escena({ pueblo: 3, banda: 1, luna: 1, caja: '0 20 400 350', titulo: T.dibujo, portada: true })}
       <h1 tabindex="-1">${T.titulo}</h1><p>${T.lema} De 5 a 10 personas, un solo móvil.</p>
-      <div class="pie">${viva ? boton('continuar', `Continuar la ronda ${s.ronda}`) : ''}${boton('nueva', 'Nueva partida', viva ? 'sec' : 'ppal')}${boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
+      <div class="pie">${boton('nueva', 'Nueva partida')}${boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
   }
 
   function jugadores() {
-    const n = G.nombres.length, viva = G.partida && G.partida.fase !== 'fin';
+    const n = G.nombres.length;
     return pantalla(`${h1('¿Quién juega?')}<p class="suave">En el orden en que estáis sentados.</p>
       <div class="filas">${G.nombres.map((x, i) => `<div class="fila"><span class="n" style="flex:none">${i + 1}</span>
         <input id="n${i}" data-n="${i}" value="${esc(x)}" maxlength="${LETRAS_MAX}" placeholder="Nombre" aria-label="Nombre ${i + 1}" autocomplete="off" autocapitalize="words" enterkeyhint="next">
@@ -111,12 +111,14 @@
       <p class="nota">${G.modoVoto === 'pulgar' ? 'Cuenta atrás, pulgar arriba o abajo todos a la vez y se anota. Lo más rápido.' : 'Cada voto se marca en secreto y se revelan todos juntos. Más lento, sin despistes.'}</p>
       <h2>Código personal</h2><div class="dos">${[[1, 'Con código'], [0, 'Sin código']].map(([k, t]) => `<button type="button" id="g-${k}" data-ac="codigo" data-i="${k}" aria-pressed="${G.conCodigo === !!k}">${t}</button>`).join('')}</div>
       <p class="nota">${G.conCodigo ? 'Cada cual elige cuatro cifras al recibir su papel y las marca antes de ver cualquier secreto.' : 'Más rápido, pero cualquiera que coja el móvil puede decir que es otra persona y ver su papel.'}</p>`,
-      `<p id="error" class="nota" role="alert">${U.error || (viva ? 'Al repartir se borra la partida que estaba a medias.' : '')}</p>${boton('repartir', `Repartir papeles (${n})`)}${boton('inicio', 'Volver', 'sec')}`);
+      `<p id="error" class="nota" role="alert">${U.error || ''}</p>${boton('repartir', `Repartir papeles (${n})`)}${boton('inicio', 'Volver', 'sec')}`);
   }
 
   function menu(s) {
-    return pantalla(h1('Menú') + ['papel:Ver mi papel otra vez', 'cronica:Crónica de la partida', 'reglas:Cómo se juega'].map(x => boton(...x.split(':'), '')).join('') +
-      boton('inicio', 'Salir a la portada (se guarda)', '') + boton('abandonar', U.seguro ? 'Sí, borrar esta partida' : 'Abandonar partida', U.seguro ? 'ppal' : 'sec') +
+    if (U.menu === 'cancelar') return pantalla(`${h1('¿Cancelar la partida?')}<p>Se borra y no se puede recuperar. No gana nadie y los papeles no se revelan.</p>`,
+      boton('volver', 'Seguir jugando') + boton('cancelarSi', 'Sí, cancelar la partida', 'sec'), { centro: true });
+    return pantalla(h1('Menú') + [s.fase === 'reparto' ? '' : 'papel:Ver mi papel otra vez', 'cronica:Crónica de la partida', 'reglas:Cómo se juega'].filter(Boolean).map(x => boton(...x.split(':'), '')).join('') +
+      boton('cancelar', 'Cancelar partida', 'sec') +
       `<p class="nota">Mazo: ${s.mazo.length} órdenes. Descartes: ${s.descartes.length}.</p>`, boton('volver', 'Volver a la partida'));
   }
 
@@ -210,7 +212,7 @@
           boton('aprobar', elegida ? 'Toca la que apruebas' : 'Aprobar esta', 'ppal', elegida ? 'disabled' : '') + (M.puedePedirRechazo(s) ? boton('pedirRechazo', 'Pedir que se rechacen las dos', 'sec') : ''), { clase: 'privada' });
       case 'rechazo':
         return pantalla(`${h1(`${nom(s.alguacil)} pide rechazar las órdenes`)}<p>Decide <b>${nom(s.alcalde)}</b>. Si acepta, se descartan las dos y avanza ${T.elContador}. Si se niega, ${nom(s.alguacil)} tendrá que aprobar una.</p>`,
-          boton('aceptar', 'Aceptar el rechazo') + boton('negar', 'Negarse', 'sec'), { centro: true });
+          boton('aceptar', 'Aceptar el rechazo') + boton('negar', 'Negarse', 'sec'), { centro: true, arriba: barra(s) });
       case 'poder': return poder(s);
       default: return fin(s);
     }
@@ -263,8 +265,7 @@
   }
 
   const A = {
-    nueva() { limpiar(); G.pantalla = 'jugadores'; },
-    continuar() { limpiar(); G.pantalla = 'juego'; despierta(); },
+    nueva() { limpiar(); G.partida = null; G.pantalla = 'jugadores'; },
     inicio() { limpiar(); G.pantalla = 'portada'; },
     reglas() { U.reglas = true; }, cerrarReglas() { U.reglas = false; },
     anadir() { G.nombres.push(''); U.enfocar = 'n' + (G.nombres.length - 1); },
@@ -275,7 +276,7 @@
     menu() { limpiar(); U.menu = 'menu'; }, cronica() { U.menu = 'cronica'; },
     papel() { limpiar(); U.mirar = {}; }, soy(i) { U.mirar = { i }; },
     volver() { const m = U.menu === 'cronica' && G.partida.fase !== 'fin'; limpiar(); if (m) U.menu = 'menu'; },
-    abandonar() { if (!U.seguro) { U.seguro = true; return; } limpiar(); G.partida = null; G.pantalla = 'portada'; },
+    cancelar() { U.menu = 'cancelar'; }, cancelarSi() { limpiar(); G.partida = null; G.pantalla = 'portada'; },
     codigo(k) { G.conCodigo = !!k; },
     abrir() { if (G.partida.codigos) { U.tecleando = true; U.cod = ''; } else U.abierta = true; },
     abrirVoto() { U.abierta = true; }, // votar no enseña ningún secreto: basta la cortina
@@ -291,7 +292,7 @@
       else if (U.primero === cod) { c[i] = cod; U.abierta = true; }
       else { U.primero = ''; U.fallo = 'No coinciden. Elige el código de nuevo.'; }
     },
-    olvido() { U.olvido = true; }, olvidoNo() { U.olvido = false; },
+    olvido() { U.olvido = true; }, olvidoNo() { U.olvido = false; }, atras() { U.tecleando = false; U.cod = U.primero = U.fallo = ''; },
     olvidoSi() { const s = G.partida; delete s.codigos[U.quien]; s.cambios.push({ i: U.quien, ronda: s.ronda }); U.olvido = U.tecleando = false; },
     elegir(i) { U.sel = i; }, papeleta(k) { U.sel = String(k); },
     seguir: jugar(s => s.avisos.shift()),
@@ -384,6 +385,6 @@
 
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => G);
-  const arrancar = d => { cargar(d && d.pantalla ? d : null); pintar(); };
+  const arrancar = d => { cargar(d && d.pantalla ? d : null); pintar(); if (G.partida) despierta(); };
   hot?.ready ? hot.ready(arrancar) : arrancar(hot?.data);
 }
