@@ -44,8 +44,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test pruebas/motor.test.js
+      - run: node --test pruebas/motor.test.js pruebas/sala.test.mjs
       - run: mkdir _site && cp -r index.html css js _site/
       - uses: actions/upload-pages-artifact@v3
       - id: pages
         uses: actions/deploy-pages@v4
+
+  # Cloudflare despliega la rama «publicado», que contiene solo el servidor de las salas.
+  servidor:
+    if: github.event_name == 'workflow_dispatch'
+    needs: desplegar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.etiqueta }}
+      - name: Actualizar la rama publicado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ETIQUETA: ${{ inputs.etiqueta }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/s/js"
+          cp -r servidor wrangler.jsonc "$RUNNER_TEMP/s/"
+          cp js/motor.js "$RUNNER_TEMP/s/js/"
+          cd "$RUNNER_TEMP/s"
+          git init -q -b publicado
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Servidor de $ETIQUETA"
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" publicado

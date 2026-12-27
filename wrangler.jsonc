@@ -1,0 +1,18 @@
+// Servidor de las salas (un móvil por persona). La web se publica aparte, en GitHub Pages.
+{
+  "name": "secretwolf",
+  "main": "servidor/index.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "ORIGENES": "https://sgalsant.github.io" },
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  // Por conexión a Internet: diez personas en la misma wifi caben de sobra.
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } },
+    { "name": "LIMITE_CONEXION", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } }
+  ]
+  // Además necesita el secreto CLAVE (12 caracteres o más), que se pone en Cloudflare y nunca aquí: sin él nadie puede crear salas.
+}

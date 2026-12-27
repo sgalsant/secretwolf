@@ -1,6 +1,6 @@
 # SecretWolf — reglas de conexión (un móvil por persona)
 
-Propuesta previa a la implementación. Las reglas del juego no cambian: son las de `REGLAS.md`.
+Las reglas del juego no cambian: son las de `REGLAS.md`.
 Aquí se define cómo se conectan los móviles, qué ve cada uno y qué pasa cuando algo falla.
 Los bocetos están en `bocetos/bocetos-sala.png`.
 
@@ -21,11 +21,11 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 
 | Punto | Regla |
 |---|---|
-| Crear | Quien crea la sala es el **anfitrión**. Juega como los demás y no ve nada extra |
+| Crear | Solo quien tiene la **clave para crear salas** (sección 8). Quien crea la sala es el **anfitrión**: juega como los demás y no ve nada extra |
 | Entrar | Con un **QR** que se lee con la cámara del móvil, o escribiendo un **código de 4 letras** (sin letras que se confundan) |
 | Identificarse | Solo un nombre, distinto de los demás. Sin cuentas ni contraseñas |
 | Jugadores | De 5 a 10. Con menos no se puede empezar |
-| Orden de turno | El de la mesa. El anfitrión lo ajusta antes de empezar |
+| Orden de turno | El de la mesa. El anfitrión lo ajusta antes de empezar y entre partidas: toca a alguien y luego el puesto al que pasa |
 | Empezar | Lo pulsa el anfitrión. Desde ese momento **no entra nadie más** |
 | Anfitrión | Puede ordenar, expulsar antes de empezar, cancelar la partida y dejar libre un sitio (sección 6) |
 | Terminar | Al acabar se puede jugar otra con los mismos, o cerrar la sala |
@@ -63,6 +63,7 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 ## 5. Secretos en el propio móvil
 
 - El papel, un registro y un oteo se siguen viendo al **mantener pulsado 3 segundos**: los de al lado también miran.
+- Las órdenes no aparecen solas: quien gobierna pulsa «Ver mis órdenes», y se tapan al salir de la aplicación o tras medio minuto sin tocar.
 - «Mi papel» está siempre a mano. Desaparecen la cortina, el código personal y el pasar el móvil.
 - Todos los papeles tienen el mismo formato y color, como ahora.
 - El servidor comprueba cada jugada: no se puede actuar fuera de turno ni en nombre de otra persona.
@@ -72,10 +73,10 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 | Qué pasa | Regla |
 |---|---|
 | Se bloquea el móvil, se recarga la página o se pierde la cobertura | Al volver, se reconecta solo a **su mismo sitio** |
-| Alguien está desconectado | A los 10 segundos, los demás ven quién falta |
+| Alguien está desconectado | Si la partida le espera, a los 10 segundos los demás ven quién es. Si el móvil se apaga de golpe, el servidor tarda hasta un minuto en notarlo |
 | Le tocaba actuar | **La partida le espera.** No hay límite de tiempo ni juega nadie por esa persona |
 | Se queda sin batería o cambia de móvil | El anfitrión **deja libre su sitio** y se ocupa desde otro móvil con el código de la sala. Se avisa en todos los móviles y queda en la crónica, porque quien lo ocupe verá su papel |
-| Se va y no vuelve | Su sitio lo ocupa otra persona, o el anfitrión cancela |
+| Se va y no vuelve | «Dejar mi sitio», en el menú, lo deja libre. Lo ocupa otra persona, o el anfitrión cancela |
 | Se va el anfitrión | Tras 1 minuto pasa a serlo la siguiente persona conectada. La partida no se para |
 | Doble toque o mensaje repetido | Cuenta una vez: cada jugada lleva el número de la situación a la que responde |
 | Hay versión nueva a mitad de partida | El móvil que tenga una versión distinta de la del servidor avisa de que hay que recargar |
@@ -90,26 +91,40 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 - En el móvil solo se guarda la llave de su sitio, que caduca con la sala.
 - Los códigos se generan al azar y hay un límite de intentos, para que nadie entre probando.
 
-## 8. Parte técnica
+## 8. Seguridad del servidor
+
+| Riesgo | Protección |
+|---|---|
+| Que cualquiera cree salas | Hace falta el secreto `CLAVE` del Worker (12 caracteres o más). Sin él configurado **no puede crear nadie**. Se compara sin dar pistas por el tiempo de respuesta, y solo lo recuerda el móvil de quien lo escribió |
+| Entrar en salas ajenas probando códigos | 30 intentos por minuto desde cada conexión a Internet, y no se entra con la partida empezada |
+| Conectarse sin tener sitio | Se rechaza antes de abrir la conexión con la sala: no guarda nada ni ocupa hueco. Una sala que no existe y una llave falsa responden igual |
+| Llenar una sala de conexiones | Una por sitio: la nueva sustituye a la anterior. 120 conexiones por minuto desde cada Internet |
+| Bombardear desde un sitio válido | Más de 40 mensajes en 10 segundos cortan la conexión. Los mensajes de más de 400 caracteres, también |
+| Peticiones enormes | Se deja de leer a los 400 caracteres |
+| Usarlo desde otra web | Solo se atiende a `sgalsant.github.io` |
+| Salas olvidadas | Se borran solas (sección 7) |
+
+**Lo que no se puede evitar.** Cloudflare cuenta cada petición en cuanto llega, también las que se rechazan. Alguien que
+envíe 100.000 en un día agota el [límite diario del plan gratuito](https://developers.cloudflare.com/workers/platform/limits/),
+que es **de toda la cuenta**, y las salas dejan de funcionar hasta las 00:00 UTC. En el plan gratuito eso no cuesta dinero, y el
+modo de un solo móvil sigue funcionando. Para frenarlo antes haría falta un dominio propio en Cloudflare con una regla de límite.
+Para que no afecte a otros proyectos, una cuenta de Cloudflare aparte.
+
+## 9. Parte técnica
 
 - **Servidor:** un Worker de Cloudflare con un Durable Object por sala y WebSocket con hibernación.
 - **Reutiliza** `js/motor.js` sin cambios. Lo nuevo es una función que, dada la partida y una persona, devuelve solo lo que puede ver.
 - **La web** sigue en GitHub Pages y se conecta al Worker. Solo se aceptan conexiones desde la web del juego.
 - **Enlace del QR:** `https://sgalsant.github.io/secretwolf/#sala-ABCD`.
 - **El QR** se dibuja en el propio móvil, sin pedirlo a otro servicio.
-- **Despliegue:** el Worker se publicaría desde este repositorio. Hace falta conectarlo una vez en Cloudflare.
-- **Pruebas:** la principal, revisar todos los mensajes que recibe cada móvil en partidas al azar y comprobar
-  que ninguno contiene algo que esa persona no deba saber. Además, partidas con varios móviles emulados,
+- **Despliegue:** al publicar una release, el servidor pasa a la rama `publicado`, que despliega Cloudflare. Los pasos están en `README.md`.
+- **Pruebas:** la principal cambia, en partidas al azar, todo lo que una persona no puede saber y comprueba que
+  su móvil recibe exactamente lo mismo. Además, partidas con varios móviles emulados,
   desconexiones y jugadas fuera de turno.
 
-## 9. Fases
+## 10. Decisiones
 
-1. Sala, entrada, partida completa y reconexión.
-2. Dejar libre un sitio y relevo del anfitrión.
-3. Opcional: dos personas en un mismo móvil, con cortina y código, para quien no tenga móvil.
-
-## 10. Por decidir
-
-1. **Desconectados:** ¿la partida espera siempre (propuesto) o se pone un límite de tiempo?
-2. **Quien no tiene móvil:** ¿basta con el modo de un solo móvil o interesa la fase 3?
-3. **Luna:** ¿vuelve a cero al elegirse un gobierno, como dice el PDF (ahora), o al aprobarse una orden?
+- La partida **espera siempre** a quien está desconectado, sin límite de tiempo (27-12-2026).
+- Si alguien no tiene móvil, se usa el modo de un solo móvil. Compartir uno entre dos queda para más adelante.
+- La Luna vuelve a cero al elegirse un gobierno, como dice el reglamento de partida.
+- Por ahora, las salas solo las crea el dueño del juego.
