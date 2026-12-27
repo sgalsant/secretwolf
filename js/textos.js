@@ -19,20 +19,32 @@
     final: { pueblo: 'Cinco órdenes campesinas: la aldea duerme tranquila.', banda: 'Seis órdenes lobunas: el monte ha bajado a la aldea.' },
   };
 
+  /* Tabla de poderes para las reglas: sale del motor, para que nunca diga otra cosa que la partida. */
+  function tablaPoderes(poder, o) {
+    const grupos = [[5, '5 o 6'], [7, '7 u 8'], [9, '9 o 10']];
+    const filas = [0, 1, 2, 3, 4].map(k => `<tr><th scope="row">${k + 1}.ª</th>${grupos.map(([n]) => {
+      const p = window.Motor.poderes(n)[k];
+      return `<td>${p ? poder[p].nombre : '—'}</td>`;
+    }).join('')}</tr>`).join('');
+    return `<table><caption>Poder de cada una de las ${o.banda}, según cuántos empezasteis</caption>
+<thead><tr><th scope="col">Orden</th>${grupos.map(([, t]) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
+  }
+
   function completar(t) {
     const { a, c, jefe, ordenes: o } = t;
+    const poder = {
+      registrar: { nombre: 'Registrar', hace: 'mira en secreto de qué equipo es alguien', pregunta: '¿a quién registras?', boton: 'Registrar a', nota: `Verás su equipo, no su papel: ${t.comoBanda}.` },
+      otear: { nombre: 'Otear', hace: 'mira en secreto las tres próximas órdenes' },
+      ceder: { nombre: 'Ceder el mando', hace: 'elige quién preside la próxima ronda', pregunta: '¿a quién cedes el mando?', boton: 'Ceder a', nota: 'Presidirá la próxima ronda. Después, el turno sigue por donde iba.' },
+      desterrar: { nombre: 'Desterrar', hace: 'expulsa a alguien del pueblo', pregunta: '¿a quién destierras?', boton: 'Desterrar a', nota: `No se sabrá su papel, salvo que sea ${jefe.el}. En ese caso, ${t.ganaCorto.pueblo}.` },
+    };
     return Object.assign({}, t, {
       papel: {
         pueblo: { nombre: t.papel.pueblo, meta: `Aprobad 5 ${o.pueblo} o desterrad ${jefe.al}.` },
         banda: { nombre: t.papel.banda, meta: `Aprobad 6 ${o.banda} o haced que ${jefe.el} salga elegido ${c.como}.` },
         jefe: { nombre: t.papel.jefe, meta: `${t.tuEquipo} Gánate la confianza y que te elijan ${c.como}.` },
       },
-      poder: {
-        registrar: { nombre: 'Registrar', hace: 'mira en secreto de qué equipo es alguien', pregunta: '¿a quién registras?', boton: 'Registrar a', nota: `Verás su equipo, no su papel: ${t.comoBanda}.` },
-        otear: { nombre: 'Otear', hace: 'mira en secreto las tres próximas órdenes' },
-        ceder: { nombre: 'Ceder el mando', hace: 'elige quién preside la próxima ronda', pregunta: '¿a quién cedes el mando?', boton: 'Ceder a', nota: 'Presidirá la próxima ronda. Después, el turno sigue por donde iba.' },
-        desterrar: { nombre: 'Desterrar', hace: 'expulsa a alguien del pueblo', pregunta: '¿a quién destierras?', boton: 'Desterrar a', nota: `No se sabrá su papel, salvo que sea ${jefe.el}. En ese caso, ${t.ganaCorto.pueblo}.` },
-      },
+      poder,
       motivo: { 'ordenes-pueblo': t.final.pueblo, 'ordenes-banda': t.final.banda, 'jefe-elegido': `${jefe.El} ha salido elegido ${c.como}.`, 'jefe-desterrado': `${jefe.El} ha sido desterrado.` },
       reglas: `
 <h2>De qué va</h2><p>${t.historia}</p>
@@ -43,6 +55,14 @@
 <li>Votáis todos a la vez. Hace falta más de la mitad de síes.</li>
 <li>${a.El} recibe 3 órdenes en secreto y descarta una. ${c.El} recibe las otras dos y aprueba una. Durante la sesión no se habla; después se puede contar la verdad o mentir.</li>
 <li>Algunas ${o.banda} dan un poder ${a.al}.</li></ol>
+<h2>Los poderes</h2>
+<p>Los gana ${a.el} de esa ronda, sea del equipo que sea, cuando se aprueba una ${t.orden.banda} con poder. <b>Hay que usarlos en el momento:</b> no se guardan ni se pueden rechazar, y la ronda siguiente no empieza hasta entonces. Puede pedir consejo, pero decide a solas.</p>
+<ul><li><b>Registrar:</b> mira en secreto de qué equipo es alguien, y luego cuenta la verdad o miente. No se puede registrar dos veces a la misma persona, y ${t.comoBanda}.</li>
+<li><b>Otear:</b> mira en secreto las tres próximas órdenes, sin cambiarlas de sitio.</li>
+<li><b>Ceder el mando:</b> elige quién preside la próxima ronda. Después, el turno sigue por donde iba.</li>
+<li><b>Desterrar:</b> expulsa a alguien, que ya no habla, vota ni gobierna. Si era ${jefe.el}, ${t.ganaCorto.pueblo}; si no, su papel sigue en secreto.</li></ul>
+${tablaPoderes(poder, o)}
+<p>Las órdenes que salen por ${t.caos} no dan poder. Con la 5.ª, además, se pueden rechazar las órdenes, como se explica más abajo.</p>
 <h2>${t.contador}</h2>
 <p>Cada gobierno rechazado hace avanzar ${t.elContador}. Al tercero seguido llega ${t.elCaos}: se aprueba la primera orden del mazo, sin poder, y desaparecen las exclusiones para la siguiente propuesta.</p>
 <h2>Rechazar las órdenes</h2>

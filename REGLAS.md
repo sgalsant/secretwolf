@@ -84,7 +84,8 @@ Alcalde propone Alguacil → votación
 
 ## 7. Poderes del Alcalde
 
-Se activan al aprobar una orden lobuna en sesión, según la casilla que ocupe:
+Los gana el Alcalde de esa ronda al aprobarse una orden lobuna en sesión, según la casilla que ocupe.
+Se usan en el momento: no se guardan ni se pueden rechazar, y la ronda siguiente no empieza hasta entonces.
 
 | Orden lobuna | 5–6 jugadores | 7–8 jugadores | 9–10 jugadores |
 |---|---|---|---|

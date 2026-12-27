@@ -19,6 +19,9 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
     };
     const foto = async c => { const k = c; if (dir && !hechas.has(k)) { hechas.add(k); await p.waitForTimeout(500); await p.screenshot({ path: `${dir}/${k}.png` }); } };
     await revisa(); await foto('portada');
+    await p.tap('#b-reglas'); await revisa(); await p.evaluate(() => document.querySelector('table').scrollIntoView({ block: 'center' })); await foto('reglas-' + disp.replace(/ /g, ''));
+    if (await p.evaluate(() => [...document.querySelectorAll('th,td')].some(e => e.scrollWidth > e.clientWidth + 1))) fallos.push(disp + ' tabla cortada');
+    await p.tap('#b-cerrarReglas');
     await p.tap('#b-nueva');
     for (let i = 5; i < n; i++) await p.tap('#b-anadir');
     const nombres = ['Ana', 'Bruno', 'Carla', 'Dani', 'Maximiliano JJ', 'Fran', 'Gara', 'Hugo', 'Inés', 'Yeray'];

@@ -85,6 +85,7 @@ button.carta[aria-pressed=true]{outline:5px solid var(--coral);outline-offset:3p
 @keyframes cae{from{transform:translateY(-50px) rotate(-7deg);opacity:0}}
 .aviso{background:var(--hondo);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left}
 .texto{display:block}.texto ul,.texto ol{padding-left:22px;margin:8px 0}.texto li{margin:6px 0}.texto h2{margin-bottom:6px}.texto .nota{margin-top:24px}
+.texto table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;table-layout:fixed}.texto caption{text-align:left;font-weight:700;padding-bottom:6px}.texto th,.texto td{text-align:left;padding:8px 6px;border-top:1px solid var(--panel);vertical-align:top}.texto th:first-child{width:52px}.texto thead th{color:var(--suave);border:0}
 .cron{background:var(--hondo);border-radius:14px;padding:12px 14px;display:grid;gap:3px;font-size:15px}.cron b{font-size:17px}
 .et{border-radius:8px;padding:3px 9px;color:var(--oscuro);font-weight:700;font-size:15px;margin-right:9px}
 @media(max-height:720px){.teclas button{min-height:48px}.tapa .ico{width:68px;height:68px}.tapa .grande{font-size:32px}.tapa{gap:8px;padding:12px;font-size:16px}.tablero .escena{aspect-ratio:400/105}.orden{width:170px;height:210px;font-size:31px}.orden .ico{width:84px;height:84px}}
