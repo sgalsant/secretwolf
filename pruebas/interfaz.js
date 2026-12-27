@@ -33,6 +33,7 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
       const esta = q => p.locator(q).count();
       if (await esta('.teclas')) { await foto('codigo'); for (let j = 0; j < 8 && await esta('.teclas'); j++) await p.tap('#k' + (j % 4 + 1)); await foto('codigo-abierto'); continue; }
       if (await esta('.cortina')) await p.clock.runFor(710);
+      if (await esta('[data-espera]')) await p.clock.runFor(2050);
       if (await esta('#tapa')) {
         await foto(k + '-tapada');
         const c = await p.locator('#tapa').boundingBox(); await p.mouse.move(c.x + 60, c.y + 60); await p.mouse.down(); await foto(k + '-contando'); await p.clock.runFor(3100); if (!await p.locator('#tapa.ver').count()) fallos.push('no se destapa');

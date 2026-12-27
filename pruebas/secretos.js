@@ -95,6 +95,15 @@ const M = require('../js/motor.js'), CLAVE = 'secretwolf.v1';
     const p = await abrir(s => { s.fase = 'fin'; s.ganador = 'pueblo'; s.motivo = 'jefe-desterrado'; });
     assert.equal(await hay(p, '.portada'), 1);
   };
+  pruebas['la orden aprobada se queda 2 segundos a la vista de todos'] = async () => {
+    const p = await abrir(s => { sesion(s); s.avisos = []; M.descartar(s, 0); });
+    await p.clock.runFor(800); await p.tap('#b-abrir'); await marcar(p, '2222'); await p.tap('#c0'); await p.tap('#b-aprobar');
+    assert.match(await p.textContent('#app'), /Enseñad esta pantalla a toda la mesa/);
+    const b = p.locator('#b-seguir'); assert.equal(await b.isDisabled(), true);
+    await p.clock.runFor(1500); assert.equal(await b.isDisabled(), true);
+    await p.clock.runFor(600); assert.equal(await b.isDisabled(), false);
+    await b.tap(); assert.equal(await hay(p, '.orden'), 0);
+  };
   let mal = 0;
   await Promise.all(Object.entries(pruebas).map(async ([n, f]) => { try { await f(); console.log('ok   ' + n); } catch (e) { mal++; console.log('MAL  ' + n + '\n' + e.message); } }));
   await b.close(); process.exitCode = mal ? 1 : 0;

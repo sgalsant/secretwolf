@@ -80,12 +80,12 @@ button.carta[aria-pressed=true]{outline:5px solid var(--coral);outline-offset:3p
 .teclas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:320px}.teclas button{font-size:26px;min-height:58px;padding:0}
 .alerta{background:var(--coral);color:var(--oscuro);border-radius:10px;padding:7px 12px;font-size:15px}
 .pie:empty{display:none}
-.orden{width:210px;height:280px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--oscuro);font-size:40px;animation:cae .45s cubic-bezier(.2,1.3,.4,1)}
+.orden{width:210px;height:280px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--oscuro);font-size:38px;animation:cae .45s cubic-bezier(.2,1.3,.4,1)}
 .orden .ico{width:120px;height:120px}.orden.o-pueblo,.et.o-pueblo{background:var(--luz)}.orden.o-banda,.et.o-banda{background:var(--bruma)}
 @keyframes cae{from{transform:translateY(-50px) rotate(-7deg);opacity:0}}
 .aviso{background:var(--hondo);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left}
 .texto{display:block}.texto ul,.texto ol{padding-left:22px;margin:8px 0}.texto li{margin:6px 0}.texto h2{margin-bottom:6px}.texto .nota{margin-top:24px}
 .cron{background:var(--hondo);border-radius:14px;padding:12px 14px;display:grid;gap:3px;font-size:15px}.cron b{font-size:17px}
 .et{border-radius:8px;padding:3px 9px;color:var(--oscuro);font-weight:700;font-size:15px;margin-right:9px}
-@media(max-height:720px){.teclas button{min-height:48px}.tapa .ico{width:68px;height:68px}.tapa .grande{font-size:32px}.tapa{gap:8px;padding:12px;font-size:16px}.tablero .escena{aspect-ratio:400/105}.orden{width:170px;height:210px}.orden .ico{width:84px;height:84px}}
+@media(max-height:720px){.teclas button{min-height:48px}.tapa .ico{width:68px;height:68px}.tapa .grande{font-size:32px}.tapa{gap:8px;padding:12px;font-size:16px}.tablero .escena{aspect-ratio:400/105}.orden{width:170px;height:210px;font-size:31px}.orden .ico{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

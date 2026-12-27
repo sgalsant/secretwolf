@@ -150,8 +150,9 @@
         <p><b>Sí:</b> ${lista(a.si)}<br><b>No:</b> ${lista(a.no)}</p>${pie}`, seguir, { centro: true });
     }
     if (a.tipo === 'orden' || a.tipo === 'lunaLlena') return pantalla(`${h1(a.tipo === 'orden' ? 'Orden aprobada' : T.caos)}
-        ${a.tipo === 'lunaLlena' ? '<p class="suave">Tres gobiernos rechazados: sale la primera orden del mazo, sin poder.</p>' : ''}
-        <div class="grande orden o-${a.orden}">${D[a.orden]}${T.equipo[a.orden]}</div><p><b>${T.equipo[a.orden]}: ${a.total} de ${a.orden === 'pueblo' ? 5 : 6}</b></p>${poder}${rechazo}`, seguir, { centro: true });
+        ${a.tipo === 'lunaLlena' ? '<p class="suave">Habéis rechazado tres gobiernos seguidos. El pueblo se cansa de esperar y se aprueba una orden al azar.</p>' : '<p class="suave">Enseñad esta pantalla a toda la mesa.</p>'}
+        <div class="grande orden o-${a.orden}">${D[a.orden]}${T.equipo[a.orden]}</div><p><b>${T.equipo[a.orden]}: ${a.total} de ${a.orden === 'pueblo' ? 5 : 6}</b></p>${a.tipo === 'lunaLlena' && a.orden === 'banda' ? `<p class="nota">Esta vez, ${T.a.el} no gana ningún poder.</p>` : ''}${poder}${rechazo}`,
+      a.tipo === 'orden' ? boton('seguir', a.poder ? 'Usar el poder' : 'Continuar', 'ppal', 'disabled data-espera') : seguir, { centro: true });
     if (a.tipo === 'rechazo') return pantalla(`${h1('Órdenes rechazadas')}<p>${nom(a.c)} lo pidió y ${nom(a.a)} aceptó. No se aprueba nada y avanza ${T.elContador}.</p>`, seguir, { centro: true });
     return pantalla(`<div style="font-size:70px">${D[a.jefe ? 'jefe' : 'desterrar']}</div>${h1(`${nom(a.i)} se va del pueblo`)}<p>${a.jefe ? `¡Era ${T.jefe.el}!` : `No era ${T.jefe.el}. Ya no habla, no vota y no gobierna; su papel sigue en secreto.`}</p>`, seguir, { centro: true });
   }
@@ -231,6 +232,8 @@
       if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
     } else { pintada = performance.now(); titulo?.focus({ preventScroll: true }); }
     clavePantalla = clave;
+    const espera = app.querySelector('[data-espera]'); // da tiempo a que toda la mesa vea la orden
+    if (espera) setTimeout(() => { espera.disabled = false; }, 2000);
   }
 
   // ---------- acciones ----------
