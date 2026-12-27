@@ -104,11 +104,16 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 | Usarlo desde otra web | Solo se atiende a `sgalsant.github.io` |
 | Salas olvidadas | Se borran solas (sección 7) |
 
-**Lo que no se puede evitar.** Cloudflare cuenta cada petición en cuanto llega, también las que se rechazan. Alguien que
-envíe 100.000 en un día agota el [límite diario del plan gratuito](https://developers.cloudflare.com/workers/platform/limits/),
-que es **de toda la cuenta**, y las salas dejan de funcionar hasta las 00:00 UTC. En el plan gratuito eso no cuesta dinero, y el
-modo de un solo móvil sigue funcionando. Para frenarlo antes haría falta un dominio propio en Cloudflare con una regla de límite.
-Para que no afecte a otros proyectos, una cuenta de Cloudflare aparte.
+**Lo que queda fuera de nuestro control.** Lo que rechaza **nuestro servidor** ya ha contado como uso; lo que bloquea
+**Cloudflare** antes de llegar a él, [no cuenta](https://developers.cloudflare.com/workers/observability/metrics-and-analytics/).
+
+- Con la dirección `workers.dev` actúa la protección automática de Cloudflare contra ataques masivos, pero no se pueden añadir reglas propias.
+  Un ataque más lento podría agotar las 100.000 peticiones diarias del [plan gratuito](https://developers.cloudflare.com/workers/platform/limits/),
+  que son **de toda la cuenta**. Las salas dejarían de funcionar hasta las 00:00 UTC, sin coste. El modo de un solo móvil seguiría funcionando.
+- Con un **dominio propio** en Cloudflare se puede añadir una regla de límite por dirección IP, que bloquea antes de que cuente. El plan
+  gratuito incluye [una, con periodos de 10 segundos](https://developers.cloudflare.com/learning-paths/application-security/rate-limiting/features/).
+  Habría que desactivar entonces la dirección `workers.dev`, que se saltaría la regla.
+- Para que un ataque no afecte a otros proyectos, una cuenta de Cloudflare aparte.
 
 ## 9. Parte técnica
 
