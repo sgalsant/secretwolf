@@ -98,3 +98,4 @@ button.carta[aria-pressed=true]{outline:5px solid var(--coral);outline-offset:3p
 @media(max-height:720px){.teclas button{min-height:48px}.tapa .ico{width:68px;height:68px}.tapa .grande{font-size:32px}.tapa{gap:8px;padding:12px;font-size:16px}.tablero .escena{aspect-ratio:400/105}.orden{width:170px;height:210px;font-size:31px}.orden .ico{width:84px;height:84px}}
 @media(max-height:600px){.tablero .escena{aspect-ratio:400/75}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.nota a{color:var(--luz)}

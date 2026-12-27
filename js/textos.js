@@ -46,6 +46,7 @@
       },
       poder,
       motivo: { 'ordenes-pueblo': t.final.pueblo, 'ordenes-banda': t.final.banda, 'jefe-elegido': `${jefe.El} ha salido elegido ${c.como}.`, 'jefe-desterrado': `${jefe.El} ha sido desterrado.` },
+      musica: 'Música: <i>Bella Ciao</i>, de <a href="https://www.fiftysounds.com" target="_blank" rel="noopener">FiftySounds</a>.',
       instalar: `
 <p>En iPhone y iPad se hace desde el navegador:</p>
 <ol><li>Toca <b>Compartir</b>, el cuadrado con una flecha hacia arriba. Si no lo ves, está en el menú <b>···</b>.</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li><li>Toca <b>Añadir</b>.</li></ol>

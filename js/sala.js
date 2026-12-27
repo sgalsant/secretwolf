@@ -87,9 +87,12 @@ window.crearSala = function (k) {
       else if (!caidos[i]) { caidos[i] = Date.now(); setTimeout(k.pintarRed, AVISAR_CAIDA + 50); }
     });
     if (v.faltan.includes(v.yo) && vibrado !== v.paso) { vibrado = v.paso; try { navigator.vibrate?.(80); } catch { /* sin vibración */ } }
+    if (antes?.s && antes.s.fase !== 'fin' && k.enVictoria()) window.Musica.tocar();
+    k.musica();
     k.pintarRed();
   }
   function fuera(motivo) {
+    window.Musica.callar();
     const { codigo } = sesion;
     if (CONSERVAN.includes(motivo)) cortar(); else olvidar();
     k.limpiar();
@@ -360,7 +363,7 @@ window.crearSala = function (k) {
   window.addEventListener('online', revisar);
 
   return {
-    get activa() { return L.pantalla !== null; }, get s() { return V?.s; }, get guardada() { return sesion?.codigo; }, get puedeCrear() { return !!claveGuardada(); },
+    get activa() { return L.pantalla !== null; }, get s() { return V?.s; }, get paso() { return V?.paso; }, get guardada() { return sesion?.codigo; }, get puedeCrear() { return !!claveGuardada(); },
     vista, secreto, acciones: A, escribir, revisar,
     entrada: {
       salaCrear() { L = { pantalla: 'crear' }; }, salaEntrar() { L = { pantalla: 'entrar' }; },

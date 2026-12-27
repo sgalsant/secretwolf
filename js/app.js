@@ -1,7 +1,7 @@
 /* Interfaz de SecretWolf: pinta la pantalla que toca según el estado y traduce los toques en jugadas. */
 {
   'use strict';
-  const M = window.Motor, D = window.Dibujos, T = window.Textos, I = window.Instalar, app = document.getElementById('app');
+  const M = window.Motor, D = window.Dibujos, T = window.Textos, I = window.Instalar, Mu = window.Musica, app = document.getElementById('app');
   const CLAVE = 'secretwolf.v1', LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000, ESPERA = 3; // ESPERA: segundos que hay que mantener pulsado
   const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', conCodigo: true, partida: null });
   let G = vacio();
@@ -196,7 +196,7 @@
   function fin(s, pie) {
     const g = s.ganador;
     return pantalla(`${h1(T.gana[g])}<p>${T.motivo[s.motivo]}</p>
-      <div class="filas">${s.jugadores.map((j, i) => `<div class="fila"><span>${nom(i)}${j.vivo ? '' : ' <span class="nota">(fuera)</span>'}</span><span class="et o-${M.equipo(j)}">${j.papel === 'jefe' ? T.papel.jefe.nombre : T.equipo[j.papel]}</span></div>`).join('')}</div>`,
+      <div class="filas">${s.jugadores.map((j, i) => `<div class="fila"><span>${nom(i)}${j.vivo ? '' : ' <span class="nota">(fuera)</span>'}</span><span class="et o-${M.equipo(j)}">${j.papel === 'jefe' ? T.papel.jefe.nombre : T.equipo[j.papel]}</span></div>`).join('')}</div>${g === 'pueblo' ? `${boton('musica', Mu.suena ? 'Quitar la música' : 'Poner la música', 'sec')}<p class="nota">${T.musica}</p>` : ''}`,
       pie || boton('otra', 'Otra partida con los mismos') + `<div class="dos">${boton('nueva', 'Cambiar jugadores', 'sec')}${boton('cronica', 'Ver la crónica', 'sec')}</div>`,
       { arriba: D.escena({ pueblo: g === 'pueblo' ? 5 : 0, banda: g === 'pueblo' ? 0 : 6, luna: g === 'pueblo' ? 0 : 2, caja: '0 84 400 190' }) });
   }
@@ -233,6 +233,7 @@
   function pintar() {
     const foco = document.activeElement?.id, arriba = app.querySelector('.cuerpo')?.scrollTop || 0;
     app.innerHTML = vista();
+    atrasada = false; pasoPintado = S.paso;
     const titulo = app.querySelector('h1,[role=heading]'), clave = G.pantalla + (titulo ? titulo.textContent : '') + !!U.abierta, igual = clave === clavePantalla;
     if (igual) {
       const c = app.querySelector('.cuerpo');
@@ -246,11 +247,11 @@
     return !igual;
   }
 
-  /* Cambios que llegan de la sala: no quitan de debajo del dedo la tapa que se mantiene pulsada,
+  /* Cambios que llegan de la sala: no quitan de debajo del dedo lo que se está pulsando (el toque se perdería),
      y un toque pensado para la pantalla anterior no cuenta en la nueva. */
-  let atrasada = false;
+  let atrasada = false, dedo = false, pasoPintado, levanta;
   function pintarRed() {
-    if (destapada) { atrasada = true; return; }
+    if (destapada || dedo) { atrasada = true; return; }
     if (pintar()) pintadaRed = performance.now();
     if (S.activa) despierta();
   }
@@ -258,6 +259,10 @@
   /* Una versión nueva entra sola, pero nunca a mitad de una partida ni mientras se escriben los nombres. */
   const enPortada = () => G.pantalla === 'portada' && !S.activa && !U.reglas && !U.instalar;
   function alDia() { if (I?.nueva && enPortada()) location.reload(); }
+
+  /* La canción acaba al empezar otra partida o salir. */
+  const enVictoria = () => partida()?.fase === 'fin' && partida().ganador === 'pueblo';
+  function musica() { if (Mu.suena && !enVictoria()) Mu.callar(); }
 
   // ---------- acciones ----------
   const limpiar = () => { U = {}; };
@@ -293,6 +298,7 @@
   const A = {
     nueva() { limpiar(); G.partida = null; G.pantalla = 'jugadores'; },
     inicio() { limpiar(); G.pantalla = 'portada'; },
+    musica() { if (Mu.suena) Mu.callar(); else Mu.tocar(0); },
     reglas() { U.reglas = true; }, cerrarReglas() { U.reglas = false; },
     instalar() { if (!I.pedir()) U.instalar = true; }, cerrarInstalar() { U.instalar = false; },
     anadir() { G.nombres.push(''); U.enfocar = 'n' + (G.nombres.length - 1); },
@@ -348,9 +354,12 @@
     if (!b || b.disabled) return;
     const { ac, i, v } = b.dataset;
     if (ac.startsWith('abrir') && performance.now() - pintada < 700) return; // un doble toque no abre la cortina
-    if (performance.now() - pintadaRed < 350) return;
+    if (performance.now() - pintadaRed < 350 || (atrasada && S.paso !== pasoPintado)) return;
     if (ac === 'cuenta') return cuentaAtras();
+    const antes = enVictoria();
     ((S.activa && S.acciones[ac]) || A[ac])(i === undefined || ac === 'modo' ? i : Number(i), v);
+    if (!S.activa && !antes && enVictoria()) Mu.tocar();
+    musica();
     guardar();
     pintar();
     alDia();
@@ -416,13 +425,20 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) cubrir(); else { if (G.pantalla === 'juego' || S.activa) despierta(); S.revisar(); } });
   for (const x of ['blur', 'pagehide']) window.addEventListener(x, cubrir);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Mu.suena) { Mu.callar(); pintar(); } });
+  for (const x of ['pointerup', 'click']) window.addEventListener(x, () => { if (partida() || S.activa) Mu.preparar(); }, true);
+  Mu.alCambiar(() => pintarRed());
+  window.addEventListener('pointerdown', () => { clearTimeout(levanta); dedo = true; }, true);
+  const soltar = () => { clearTimeout(levanta); dedo = false; if (atrasada) pintarRed(); };
+  window.addEventListener('click', soltar); // el toque ya se ha atendido
+  for (const x of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(x, () => { clearTimeout(levanta); levanta = setTimeout(soltar, 80); }); // o no lo ha habido
   let reposo;
   const vigilar = () => { clearTimeout(reposo); reposo = setTimeout(() => { if (destapada) vigilar(); else cubrir(); }, REPOSO); };
   for (const x of ['pointerdown', 'keydown']) window.addEventListener(x, vigilar, true);
 
   S = window.crearSala({
     pantalla, h1, boton, esc, nom, lista, gobierno, tablero, gente, mano, tapa, aviso, cronica, fin, fichaPapel, proximas, fichaEquipo, pintarRed,
-    limpiar, get U() { return U; },
+    limpiar, musica, enVictoria, get U() { return U; },
   });
   Object.assign(A, S.entrada);
   I?.alCambiar(() => { if (enPortada()) { pintar(); alDia(); } });

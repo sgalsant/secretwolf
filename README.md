@@ -25,6 +25,7 @@ node pruebas/interfaz.js      # partidas completas (necesita Playwright)
 node pruebas/salas.js         # un móvil por persona; dentro explica cómo arrancar el servidor local
 node pruebas/banco.js         # el banco de pruebas
 node pruebas/instalar.js      # instalación, uso sin conexión y cambio de versión
+node pruebas/musica.js        # la canción de la victoria
 ```
 
 ## Publicar una versión
@@ -48,4 +49,6 @@ La dirección del servidor está en `js/sala.js` (`SERVIDOR_SALAS`).
 Mecánica basada en *Secret Hitler*, de Mike Boxleiter, Tommy Maranges y Mac Schubert. Adaptación no
 oficial, con nombre, textos y dibujos propios, bajo
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es), sin uso comercial.
+La canción de la victoria (`audio/bella-ciao.mp3`) es *Bella Ciao*, de [FiftySounds](https://www.fiftysounds.com), con su
+[licencia propia](https://www.fiftysounds.com/music-license.html): exige citarlos donde suene y no permite redistribuir la pista por separado.
 Las tipografías Passion One, Figtree y Patrick Hand se distribuyen con la SIL Open Font License 1.1.

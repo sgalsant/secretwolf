@@ -2,7 +2,7 @@
    archivos de dos versiones; montar.sh pone la etiqueta de la release. */
 const VERSION = 'desarrollo', NOMBRE = 'secretwolf-', CACHE = NOMBRE + VERSION;
 const ARCHIVOS = ['index.html', 'css/estilos.css', 'css/fuentes/figtree.woff2', 'css/fuentes/passion-one.woff2',
-  'js/motor.js', 'js/dibujos.js', 'js/textos.js', 'js/qr.js', 'js/sala.js', 'js/instalar.js', 'js/app.js'];
+  'js/motor.js', 'js/dibujos.js', 'js/textos.js', 'js/qr.js', 'js/sala.js', 'js/instalar.js', 'js/musica.js', 'js/app.js', 'audio/bella-ciao.mp3'];
 const BASE = new URL('./', self.location).href;
 
 self.addEventListener('install', e => e.waitUntil((async () => {

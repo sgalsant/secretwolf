@@ -94,6 +94,12 @@ const pausa = ms => new Promise(r => setTimeout(r, ms)), al = n => Math.floor(Ma
         assert.deepEqual(v.s.votos, {});
       }
     },
+    'un voto ajeno que llega con el dedo puesto no se come el toque': async () => {
+      const ps = await reunir(5); await empezar(ps); await jugar(ps, v => v.s.fase === 'votacion'); await Promise.all(ps.map(async p => { while (await hay(p, '#b-seguir')) await toca(p, '#b-seguir'); }));
+      const [a, b] = ps; await toca(a, '#p1'); await toca(b, '#p1'); await pausa(400);
+      const c = await a.locator('#b-guardarVoto').boundingBox(); await a.mouse.move(c.x + 30, c.y + 20); await a.mouse.down(); await b.tap('#b-guardarVoto'); await espera(() => !a.v.faltan.includes(b.v.yo), 'el voto ajeno'); await pausa(150); await a.mouse.up();
+      await espera(() => !a.v.faltan.includes(a.v.yo), 'el voto propio'); await espera(async () => /guardado/.test(await a.textContent('h1')), 'la pantalla al día');
+    },
     'partida completa con 10 móviles': async () => { const ps = await reunir(10); await empezar(ps); await jugar(ps); },
     'partida completa con 7 móviles': async () => { const ps = await reunir(7); await empezar(ps); await jugar(ps); },
     'cortes: recargar, quedarse sin red y votar sin conexión': async () => {
