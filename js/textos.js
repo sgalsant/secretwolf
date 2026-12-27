@@ -69,6 +69,8 @@
 <p>Con 5 ${o.banda}, ${c.el} puede pedir que se descarten las dos que recibe. Si ${a.el} acepta, avanza ${t.elContador}.</p>
 <h2>El mazo</h2>
 <p>6 ${o.pueblo} y 11 ${o.banda}. Cuando quedan menos de 3, se barajan con los descartes.</p>
+<h2>Los secretos</h2>
+<p>Cada cual protege los suyos con un código de cuatro cifras. Lo secreto se tapa solo al soltar, al salir de la aplicación o tras medio minuto sin tocar. Si alguien cambia un código, el tablero lo avisa.</p>
 <h2>Consejos</h2>
 <ul><li>Decid todos que sois ${t.sois}. Quien lo sea de verdad perjudica a su equipo si finge lo contrario.</li><li>Quien defiende al pueblo gana con calma: preguntad y comparad versiones. Al otro equipo le convienen las prisas.</li><li>Fijaos en quién presidirá cuando toque un poder.</li></ul>
 <p class="nota">Mecánica basada en <i>Secret Hitler</i>, de Mike Boxleiter, Tommy Maranges y Mac Schubert (CC BY-NC-SA 4.0). Adaptación no oficial, con nombre, ambientación, textos y dibujos propios, bajo la misma licencia.</p>`,

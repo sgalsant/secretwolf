@@ -2,12 +2,12 @@
 {
   'use strict';
   const M = window.Motor, Temas = window.Temas, app = document.getElementById('app');
-  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14;
-  const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', tema: 'aldea', partida: null });
+  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000;
+  const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', tema: 'aldea', conCodigo: true, partida: null });
   let T, D; // textos y dibujos de la ambientación elegida
   let G = vacio();
   let U = {}; // lo efímero: qué está destapado o seleccionado. Nunca se guarda.
-  let clavePantalla = '';
+  let clavePantalla = '', pintada = 0;
 
   // ---------- guardado ----------
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin almacenamiento */ } };
@@ -43,8 +43,10 @@
     return `<section class="tablero" aria-label="Tablero">${D.escena({ pueblo: s.pueblo, banda: s.banda, marejada: s.marejada, caja: '0 84 400 165' })}
       <div class="rutas"><div class="ruta o-pueblo" role="group" aria-label="${s.pueblo} de 5 ${T.ordenes.pueblo}">${T.equipo.pueblo}<div>${casillas(s.pueblo, 5, i => i === 4 ? D.fin : '')}</div></div>
       <div class="ruta o-banda" role="group" aria-label="${s.banda} de 6 ${T.ordenes.banda}">${T.equipo.banda}<div>${casillas(s.banda, 6, i => i === 5 ? D.fin : p[i] ? D[p[i]] : '')}</div></div>
-      <div class="mar"><span>${T.contador}${puntos(s.marejada)}</span><span>${ordinal(s.banda + 1)} ${T.orden.banda}: <b>${siguiente}</b></span></div></div></section>`;
+      <div class="mar"><span>${T.contador}${puntos(s.marejada)}</span><span>${ordinal(s.banda + 1)} ${T.orden.banda}: <b>${siguiente}</b></span></div>${cambiados(s, s.ronda - 1)}</div></section>`;
   }
+
+  const cambiados = (s, desde) => (s.cambios || []).filter(x => x.ronda >= desde).map(x => `<p class="alerta">Ronda ${x.ronda}: se ha cambiado el código de <b>${nom(x.i)}</b></p>`).join('');
 
   function gente(s, permitido, motivo) {
     return `<div class="gente">${s.jugadores.map((j, i) => {
@@ -54,8 +56,25 @@
     }).join('')}</div>`;
   }
 
-  const cortina = (i, para) => pantalla(`<p>Pasa el móvil a</p><div class="grande" role="heading" aria-level="1" tabindex="-1">${nom(i)}</div><p class="suave">${para}</p>`,
-    boton('abrir', `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true });
+  /* Todo secreto pasa por aquí: devuelve la cortina o el teclado, o null si quien mira ya se ha identificado. */
+  function guardia(i, para) {
+    if (U.abierta) return null;
+    U.quien = i;
+    if (U.olvido) return pantalla(`${h1(`¿Cambiar el código de ${nom(i)}?`)}<p>Hacedlo a la vista de toda la mesa. El cambio se avisa en el tablero y queda en la crónica, para que nadie lo haga a escondidas.</p>`,
+      boton('olvidoSi', 'Cambiar el código') + boton('olvidoNo', 'Volver', 'sec'), { centro: true });
+    if (!U.tecleando) return cortina(i, para);
+    const tiene = G.partida.codigos[i], n = (U.cod || '').length;
+    const titulo = tiene ? `Código de ${nom(i)}` : U.primero ? 'Repite el código' : `${nom(i)}, elige un código`;
+    const nota = U.fallo || (tiene ? 'Tapa la pantalla con la mano al marcarlo.' : 'Cuatro cifras que solo sepas tú. No uses el PIN de tu móvil ni el de tu tarjeta.');
+    const tecla = (d, x = d) => `<button type="button" id="k${d}" data-ac="tecla" data-i="${d}" ${d < 0 ? 'aria-label="Borrar"' : ''}>${x}</button>`;
+    return pantalla(`${h1(titulo)}<p class="${U.fallo ? '' : 'suave'}" role="status">${nota}</p>
+      <div class="cifras" role="img" aria-label="${n} de ${CIFRAS} cifras">${Array.from({ length: CIFRAS }, (_, k) => `<i class="${k < n ? 'si' : ''}"></i>`).join('')}</div>
+      <div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => tecla(d)).join('')}<span></span>${tecla(0)}${tecla(-1, '⌫')}</div>`,
+      tiene ? boton('olvido', 'He olvidado mi código', 'sec') : '', { clase: 'privada', centro: true });
+  }
+
+  const cortina = (i, para, ac = 'abrir') => pantalla(`<p>Pasa el móvil a</p><div class="grande" role="heading" aria-level="1" tabindex="-1">${nom(i)}</div><p class="suave">${para}</p>`,
+    boton(ac, `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true });
   const tapa = texto => `<button type="button" id="tapa" class="tapa" data-tapa><span>Mantén pulsado<br>${texto}</span></button>`;
   const carta = (o, extra = '') => `${D[o]}${T.equipo[o]}${extra}`;
   const mano = s => `<div class="cartas">${s.mano.map((o, i) => `<button type="button" id="c${i}" class="carta" data-ac="elegir" data-i="${i}" aria-pressed="${U.sel === i}">${carta(o)}</button>`).join('')}</div>`;
@@ -96,7 +115,9 @@
       <h2>Ambientación</h2><div class="dos">${Object.entries(Temas).map(([k, t]) => `<button type="button" id="t-${k}" data-ac="tema" data-i="${k}" aria-pressed="${G.tema === k}">${t.opcion}</button>`).join('')}</div>
       <p class="nota">${T.equipo.pueblo} contra ${T.equipo.banda}, con ${T.jefe.el} en la sombra. Gobiernan ${T.a.n} y ${T.c.n}.</p>
       <h2>Cómo votáis</h2><div class="dos">${[['pulgar', 'Con el pulgar'], ['movil', 'Pasando el móvil']].map(([k, t]) => `<button type="button" id="v-${k}" data-ac="modo" data-i="${k}" aria-pressed="${G.modoVoto === k}">${t}</button>`).join('')}</div>
-      <p class="nota">${G.modoVoto === 'pulgar' ? 'Cuenta atrás, pulgar arriba o abajo todos a la vez y se anota. Lo más rápido.' : 'Cada voto se marca en secreto y se revelan todos juntos. Más lento, sin despistes.'}</p>`,
+      <p class="nota">${G.modoVoto === 'pulgar' ? 'Cuenta atrás, pulgar arriba o abajo todos a la vez y se anota. Lo más rápido.' : 'Cada voto se marca en secreto y se revelan todos juntos. Más lento, sin despistes.'}</p>
+      <h2>Código personal</h2><div class="dos">${[[1, 'Con código'], [0, 'Sin código']].map(([k, t]) => `<button type="button" id="g-${k}" data-ac="codigo" data-i="${k}" aria-pressed="${G.conCodigo === !!k}">${t}</button>`).join('')}</div>
+      <p class="nota">${G.conCodigo ? 'Cada cual elige cuatro cifras al recibir su papel y las marca antes de ver cualquier secreto.' : 'Más rápido, pero cualquiera que coja el móvil puede decir que es otra persona y ver su papel.'}</p>`,
       `<p id="error" class="nota" role="alert">${U.error || (viva ? 'Al repartir se borra la partida que estaba a medias.' : '')}</p>${boton('repartir', `Repartir papeles (${n})`)}${boton('inicio', 'Volver', 'sec')}`);
   }
 
@@ -113,13 +134,12 @@
       const poder = e.poder ? `<span>${T.poder[e.poder].nombre}${e.objetivo !== undefined ? `: ${nom(e.objetivo)}` : ''}</span>` : '';
       return `<b>Ronda ${e.ronda}: ${res}</b><span>${T.a.n}: ${nom(e.a)}. ${T.c.n}: ${nom(e.c)}</span><span>Sí: ${lista(e.si)}</span><span>No: ${lista(e.no)}</span>${poder}`;
     };
-    return pantalla(h1('Crónica') + (s.cronica.slice().reverse().map(e => `<div class="cron">${linea(e)}</div>`).join('') || '<p class="suave">Aún no se ha votado ningún gobierno.</p>'), boton('volver', 'Volver'));
+    return pantalla(h1('Crónica') + cambiados(s, 0) + (s.cronica.slice().reverse().map(e => `<div class="cron">${linea(e)}</div>`).join('') || '<p class="suave">Aún no se ha votado ningún gobierno.</p>'), boton('volver', 'Volver'));
   }
 
   function mirarPapel(s) {
     if (U.mirar.i === undefined) return pantalla(`${h1('¿Quién eres?')}<div class="gente">${s.jugadores.map((_, i) => `<button type="button" id="j${i}" data-ac="soy" data-i="${i}">${nom(i)}</button>`).join('')}</div>`, boton('volver', 'Volver', 'sec'));
-    if (!U.abierta) return cortina(U.mirar.i, 'para ver su papel otra vez');
-    return pantalla(h1(nom(U.mirar.i)) + tapa('para ver tu papel'), boton('volver', 'Hecho'), { clase: 'privada' });
+    return guardia(U.mirar.i, 'para ver su papel otra vez') || pantalla(h1(nom(U.mirar.i)) + tapa('para ver tu papel'), boton('volver', 'Hecho'), { clase: 'privada' });
   }
 
   function aviso(s, a) {
@@ -146,7 +166,7 @@
     if (s.modoVoto === 'movil' && (U.votando || empezada)) {
       const n = s.jugadores.length, i = electores.slice().sort((a, b) => (a - s.alcaldia + n) % n - (b - s.alcaldia + n) % n).find(k => !(k in s.votos));
       U.votante = i;
-      if (!U.abierta) return cortina(i, `para votar (${Object.keys(s.votos).length + 1} de ${electores.length})`);
+      if (!U.abierta) return cortina(i, `para votar (${Object.keys(s.votos).length + 1} de ${electores.length})`, 'abrirVoto');
       return pantalla(`${h1(`${nom(i)}, ¿apruebas este gobierno?`)}${gobierno(s)}<div class="dos papeleta">${[['1', 'Sí'], ['0', 'No']].map(([k, t]) => `<button type="button" id="p${k}" data-ac="papeleta" data-i="${k}" aria-pressed="${U.sel === k}">${t}</button>`).join('')}</div>`,
         boton('guardarVoto', 'Guardar voto', 'ppal', U.sel ? '' : 'disabled'), { clase: 'privada' });
     }
@@ -163,8 +183,7 @@
     const p = T.poder[s.poder];
     if (s.poder === 'otear' || s.objetivo !== null) {
       const otea = s.poder === 'otear';
-      if (!U.abierta) return cortina(s.alcaldia, otea ? 'para ver las tres próximas órdenes' : `para registrar a ${nom(s.objetivo)}`);
-      return pantalla(h1(otea ? 'Las tres próximas órdenes' : `Registras a ${nom(s.objetivo)}`) + tapa(otea ? 'para verlas' : 'para ver su equipo') + '<p class="suave">Después puedes decir la verdad… o no.</p>',
+      return guardia(s.alcaldia, otea ? 'para ver las tres próximas órdenes' : `para registrar a ${nom(s.objetivo)}`) || pantalla(h1(otea ? 'Las tres próximas órdenes' : `Registras a ${nom(s.objetivo)}`) + tapa(otea ? 'para verlas' : 'para ver su equipo') + '<p class="suave">Después puedes decir la verdad… o no.</p>',
         boton('cerrarPoder', 'Hecho', 'ppal', U.visto ? '' : 'disabled'), { clase: 'privada' });
     }
     return pantalla(`${h1(`${nom(s.alcaldia)}, ${p.pregunta}`)}${gente(s, i => M.puedeSerObjetivo(s, i), () => 'Ya registrado/a')}<p class="nota">${p.nota}</p>`,
@@ -186,18 +205,15 @@
     const elegida = U.sel === undefined;
     switch (s.fase) {
       case 'reparto':
-        if (!U.abierta) return cortina(s.visto, `para ver su papel (${s.visto + 1} de ${s.jugadores.length})`);
-        return pantalla(h1(nom(s.visto)) + tapa('para ver tu papel') + '<p class="suave">Que nadie más mire. Podrás volver a verlo desde el menú.</p>', boton('papelVisto', 'Ya lo he visto', 'ppal', U.visto ? '' : 'disabled'), { clase: 'privada' });
+        return guardia(s.visto, `para ver su papel (${s.visto + 1} de ${s.jugadores.length})`) || pantalla(h1(nom(s.visto)) + tapa('para ver tu papel') + '<p class="suave">Que nadie más mire. Podrás volver a verlo desde el menú.</p>', boton('papelVisto', 'Ya lo he visto', 'ppal', U.visto ? '' : 'disabled'), { clase: 'privada' });
       case 'propuesta':
         return pantalla(`${h1(`${nom(s.alcaldia)} propone ${T.c.n}`)}${gente(s, i => M.puedeCapitania(s, i), () => 'Último gobierno')}`,
           boton('proponer', elegida ? 'Elige a alguien' : `Proponer a ${nom(U.sel)}`, 'ppal', elegida ? 'disabled' : ''), { arriba: barra(s) + tablero(s) });
       case 'votacion': return votacion(s);
       case 'sesionAlcaldia':
-        if (!U.abierta) return cortina(s.alcaldia, `${T.a.n}: vas a recibir tres órdenes`);
-        return pantalla(`${h1('Descarta una')}${mano(s)}<p class="suave">Las otras dos pasan a ${nom(s.capitania)}. Sin hablar ni hacer gestos.</p>`, boton('descartar', elegida ? 'Toca la que descartas' : 'Descartar esta', 'ppal', elegida ? 'disabled' : ''), { clase: 'privada' });
+        return guardia(s.alcaldia, `${T.a.n}: vas a recibir tres órdenes`) || pantalla(`${h1('Descarta una')}${mano(s)}<p class="suave">Las otras dos pasan a ${nom(s.capitania)}. Sin hablar ni hacer gestos.</p>`, boton('descartar', elegida ? 'Toca la que descartas' : 'Descartar esta', 'ppal', elegida ? 'disabled' : ''), { clase: 'privada' });
       case 'sesionCapitania':
-        if (!U.abierta) return cortina(s.capitania, s.rechazoNegado ? 'Rechazo denegado: tienes que aprobar una' : `${T.c.n}: vas a recibir dos órdenes`);
-        return pantalla(`${h1('Aprueba una')}${mano(s)}<p class="suave">La otra se descarta sin que nadie la vea.</p>`,
+        return guardia(s.capitania, s.rechazoNegado ? 'Rechazo denegado: tienes que aprobar una' : `${T.c.n}: vas a recibir dos órdenes`) || pantalla(`${h1('Aprueba una')}${mano(s)}<p class="suave">La otra se descarta sin que nadie la vea.</p>`,
           boton('aprobar', elegida ? 'Toca la que apruebas' : 'Aprobar esta', 'ppal', elegida ? 'disabled' : '') + (M.puedePedirRechazo(s) ? boton('pedirRechazo', 'Pedir que se rechacen las dos', 'sec') : ''), { clase: 'privada' });
       case 'rechazo':
         return pantalla(`${h1(`${nom(s.capitania)} pide rechazar las órdenes`)}<p>Decide <b>${nom(s.alcaldia)}</b>. Si acepta, se descartan las dos y avanza ${T.elContador}. Si se niega, ${nom(s.capitania)} tendrá que aprobar una.</p>`,
@@ -218,7 +234,7 @@
       const c = app.querySelector('.cuerpo');
       if (c) c.scrollTop = arriba;
       if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
-    } else titulo?.focus({ preventScroll: true });
+    } else { pintada = performance.now(); titulo?.focus({ preventScroll: true }); }
     clavePantalla = clave;
   }
 
@@ -232,6 +248,8 @@
     if (new Set(n.map(x => x.toLowerCase())).size < n.length) { U.error = 'Hay dos nombres iguales.'; return; }
     G.nombres = n;
     G.partida = M.crear(n, G.modoVoto);
+    G.partida.codigos = G.conCodigo ? {} : null;
+    G.partida.cambios = [];
     G.pantalla = 'juego';
     limpiar();
     despierta();
@@ -265,7 +283,24 @@
     papel() { limpiar(); U.mirar = {}; }, soy(i) { U.mirar = { i }; },
     volver() { const m = U.menu === 'cronica' && G.partida.fase !== 'fin'; limpiar(); if (m) U.menu = 'menu'; },
     abandonar() { if (!U.seguro) { U.seguro = true; return; } limpiar(); G.partida = null; G.pantalla = 'portada'; },
-    abrir() { U.abierta = true; }, elegir(i) { U.sel = i; }, papeleta(k) { U.sel = String(k); },
+    codigo(k) { G.conCodigo = !!k; },
+    abrir() { if (G.partida.codigos) { U.tecleando = true; U.cod = ''; } else U.abierta = true; },
+    abrirVoto() { U.abierta = true; }, // votar no enseña ningún secreto: basta la cortina
+    tecla(d) {
+      const c = G.partida.codigos, i = U.quien;
+      U.fallo = '';
+      U.cod = d < 0 ? U.cod.slice(0, -1) : U.cod + d;
+      if (U.cod.length < CIFRAS) return;
+      const cod = U.cod;
+      U.cod = '';
+      if (c[i]) { if (cod === c[i]) U.abierta = true; else U.fallo = `Ese no es el código de ${nom(i)}.`; }
+      else if (!U.primero) U.primero = cod;
+      else if (U.primero === cod) { c[i] = cod; U.abierta = true; }
+      else { U.primero = ''; U.fallo = 'No coinciden. Elige el código de nuevo.'; }
+    },
+    olvido() { U.olvido = true; }, olvidoNo() { U.olvido = false; },
+    olvidoSi() { const s = G.partida; delete s.codigos[U.quien]; s.cambios.push({ i: U.quien, ronda: s.ronda }); U.olvido = U.tecleando = false; },
+    elegir(i) { U.sel = i; }, papeleta(k) { U.sel = String(k); },
     seguir: jugar(s => s.avisos.shift()),
     papelVisto: jugar(M.papelVisto),
     proponer() { M.proponer(G.partida, U.sel); limpiar(); },
@@ -291,6 +326,7 @@
     const b = e.target.closest('[data-ac]');
     if (!b || b.disabled) return;
     const { ac, i, v } = b.dataset;
+    if (ac.startsWith('abrir') && performance.now() - pintada < 700) return; // un doble toque no abre la cortina
     if (ac === 'cuenta') return cuentaAtras();
     A[ac](i === undefined || ac === 'modo' || ac === 'tema' ? i : Number(i), v);
     guardar();
@@ -329,11 +365,18 @@
 
   // Pantalla encendida durante la partida y secretos tapados al salir de la aplicación
   async function despierta() { try { await navigator.wakeLock?.request('screen'); } catch { /* no disponible */ } }
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { if (G.pantalla === 'juego') despierta(); return; }
+  function cubrir() {
     tapar();
-    if (U.abierta) { U.abierta = false; U.sel = undefined; U.visto = false; pintar(); }
-  });
+    if (!U.abierta && !U.tecleando) return;
+    U.abierta = U.tecleando = U.olvido = U.visto = false;
+    U.sel = undefined; U.cod = U.primero = U.fallo = '';
+    pintar();
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cubrir(); else if (G.pantalla === 'juego') despierta(); });
+  for (const x of ['blur', 'pagehide']) window.addEventListener(x, cubrir);
+  let reposo;
+  const vigilar = () => { clearTimeout(reposo); reposo = setTimeout(() => { if (destapada) vigilar(); else cubrir(); }, REPOSO); };
+  for (const x of ['pointerdown', 'keydown']) window.addEventListener(x, vigilar, true);
 
   const hot = window.claude?.hot;
   hot?.snapshot?.(() => G);

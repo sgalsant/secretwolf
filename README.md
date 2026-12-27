@@ -15,7 +15,8 @@ HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abrie
 
 ```
 node --test pruebas/motor.test.js
-node pruebas/interfaz.js     # necesita Playwright
+node pruebas/secretos.js      # nadie ve lo que no le toca (necesita Playwright)
+node pruebas/interfaz.js      # partidas completas (necesita Playwright)
 ```
 
 ## Publicar una versión
