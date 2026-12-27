@@ -8,7 +8,8 @@ Los Campesinos eligen cada ronda Alcalde y Alguacil mientras los Lobos infiltrad
 HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abriendo `index.html`.
 
 - `REGLAS.md`: reglas y decisiones de diseño.
-- `bocetos/`: bocetos de las pantallas.
+- `CONEXION.md`: propuesta para jugar con un móvil por persona (sin implementar).
+- `bocetos/`: bocetos de las pantallas, de un solo móvil y de un móvil por persona.
 - `js/motor.js`: reglas del juego. `js/app.js`: interfaz. `js/textos.js` y `js/dibujos.js`: textos e ilustraciones.
 
 ## Pruebas

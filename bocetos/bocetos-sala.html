@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Bocetos de SecretWolf: un móvil por persona</title><style>
+@font-face{font-family:PH;src:url(patrick-hand.woff2)}
+*{box-sizing:border-box}body{margin:0;padding:36px;background:#fff;color:#222;font:18px/1.25 PH,sans-serif}
+h1{font-size:44px;margin:0}h2{font-size:28px;margin:34px 0 14px;border-bottom:2px solid #222}
+.fila{display:flex;flex-wrap:wrap;gap:26px}.p{width:236px}.p>b{display:block;font-size:20px;margin-bottom:6px}
+.t{height:530px;border:3px solid #222;border-radius:26px;padding:16px 13px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.p p{margin:8px 0 0;font-size:16px;color:#444}.t.o{background:#e4e4e4}
+.c{border:2px solid #222;border-radius:9px;padding:6px 9px;background:#fff}.c.s{background:#cfcfcf}.c.d{border-style:dashed;color:#888}
+.bt{border:2px solid #222;border-radius:12px;padding:9px;text-align:center;background:#222;color:#fff}.bt.v{background:#fff;color:#222}
+.g{flex:1}.r{display:flex;gap:7px}.r>*{flex:1;text-align:center}.h{font-size:25px;line-height:1.05}.m{text-align:center}
+.x{border:2px solid #222;background:repeating-linear-gradient(45deg,#fff 0 8px,#ddd 8px 10px);display:grid;place-items:center;text-align:center;border-radius:9px}
+.k{height:30px;border:2px solid #222;border-radius:5px;font-size:14px;padding:3px 0}.k.f{background:#222;color:#fff}
+.carta{height:120px;border:2px solid #222;border-radius:9px;display:grid;place-items:center;background:#fff}.carta.s{outline:4px solid #222}
+.par{display:flex;flex-wrap:wrap;gap:18px;border:2px dashed #999;border-radius:18px;padding:14px;margin:0;box-sizing:border-box;max-width:550px}.par>figcaption{width:100%;font-size:20px}.par .quien{font-size:16px;color:#444}
+.qr{width:112px;height:112px;margin:auto;border:3px solid #222;background:conic-gradient(#222 25%,#fff 0 50%,#222 0 75%,#fff 0) 0 0/16px 16px}.cod{font-size:42px;letter-spacing:8px;text-align:center;line-height:1}.al{border:3px solid #222;border-radius:9px;padding:6px 9px;background:#fff}.abajo{border-top:2px solid #222;margin:0 -13px -16px;padding:8px 13px;display:flex;justify-content:space-between;background:#fff}
+</style></head><body><h1>SecretWolf: un móvil por persona</h1>
+<div><b>Fondo gris = pantalla secreta</b>, solo para quien tiene ese móvil. Los recuadros de puntos enseñan el mismo momento en móviles distintos.</div>
+<div id="z"></div><script>{
+const c=(t,k='')=>`<div class="c ${k}">${t}</div>`,b=(t,k='')=>`<div class="bt ${k}">${t}</div>`,r=(...a)=>`<div class="r">${a.join('')}</div>`,
+h=t=>`<div class="h">${t}</div>`,g='<div class="g"></div>',x=(t,a)=>`<div class="x" style="height:${a}px"><span style="background:#fff;padding:0 6px">${t}</span></div>`,
+ca=(t,f='')=>`<div class="carta ${f}">${t}</div>`,m=t=>`<div class="m">${t}</div>`,al=t=>`<div class="al">${t}</div>`,qr='<div class="qr"></div>',cod='<div class="cod">LUPA</div>',
+bar='<div class="abajo"><span>Mi papel</span><span>Menú</span></div>',tab=x('tablero: escena, órdenes y Luna',110);
+const F=[
+['Entrar en la sala',[
+ [["1. Portada",0,[x('dibujo: lobo con<br>piel de cordero',190),h('SecretWolf'),b('Crear una sala'),b('Entrar en una sala','v'),b('Jugar con un solo móvil','v'),b('Cómo se juega','v')],"El modo actual sigue ahí."],
+ ["2. Entrar",0,[h('Entrar en una sala'),'Código',cod,'Tu nombre',c('Bruno'),g,b('Entrar'),b('Volver','v')],"Con el QR, el código ya viene puesto."]],
+ {t:'El mismo momento, en dos móviles',p:[["3a. Sala de espera",0,[r(qr,'<div>Escanead con la cámara o escribid<div class="cod" style="font-size:30px;letter-spacing:4px">LUPA</div></div>'),h('6 en la sala'),c('1 Ana (tú)'),c('2 Bruno &nbsp; ↑ ✕'),c('3 Carla &nbsp; ↑ ✕'),c('…'),m('Ordenad como estáis sentados.'),g,b('Empezar (6)')],"Anfitrión"],
+ ["3b. Sala de espera",0,[h('Estás en la sala LUPA'),c('1 Ana, anfitrión'),c('2 Bruno (tú)'),c('3 Carla'),c('…'),g,m('Empieza cuando Ana lo pulse.'),b('Salir','v')],"Los demás"]]}]],
+['Papeles y propuesta',[
+ [["4. Tu papel",1,[h('Tu papel'),x('mantén pulsado 3 segundos<br>para verlo',250),m('Que no mire nadie más.'),g,b('Ya lo he visto')],"Todos a la vez, sin pasar el móvil."],
+ ["5. Esperando",0,[h('Esperando a los demás'),m('Falta por ver su papel:'),c('Carla'),c('Eva'),g,bar],"Dice quién falta, no qué hace."]],
+ {t:'Propuesta',p:[["6a. Propuesta",0,[tab,h('Ana, propón Alguacil'),r(c('Bruno','s'),c('Carla')),r(c('Dani','d'),c('Eva')),g,b('Proponer a Bruno'),bar],"Ana, Alcalde"],
+ ["6b. Propuesta",0,[tab,h('Ana está eligiendo Alguacil'),m('No pueden serlo: Dani.'),g,bar],"Los demás"]]}]],
+['Votación',[
+ [["7. Votar",1,[h('¿Aprobáis este gobierno?'),r(c('Alcalde<br>Ana'),c('Alguacil<br>Bruno')),g,r(ca('Sí'),ca('No')),g,m('Debatid antes en voz alta.'),bar],"Todos votan a la vez en su móvil."],
+ ["8. Voto guardado",0,[h('Tu voto está guardado'),m('No se enseña hasta que voten todos.'),'Faltan:',c('Carla'),c('Eva'),g,b('Cambiar mi voto','v'),bar],"No muestra lo que has votado."],
+ ["9. Resultado",0,[h('Gobierno elegido'),`<div class="h m" style="font-size:64px">4 – 2</div>`,r(c('Sí<br>Ana<br>Bruno<br>Eva<br>Fran'),c('No<br>Carla<br>Dani')),g,b('Continuar')],"Aparece a la vez en todos los móviles."]]]],
+['Sesión de órdenes',[
+ {t:'El Alcalde tiene las órdenes',p:[["10a. Sesión",1,[h('Descarta una'),r(ca('Lobos','s'),ca('Camp.'),ca('Lobos')),m('Las otras dos pasan a Bruno.'),g,b('Descartar esta')],"Ana, Alcalde"],
+ ["10b. Sesión",0,[tab,h('En sesión: silencio'),m('Ana está descartando una orden.'),g,bar],"Los demás"]]},
+ {t:'Pasan al Alguacil',p:[["11a. Sesión",1,[h('Aprueba una'),r(ca('Lobos'),ca('Camp.','s')),m('La otra se descarta.'),g,b('Aprobar esta'),b('Pedir rechazo','v')],"Bruno, Alguacil. El rechazo, solo con 5 lobunas"],
+ ["11b. Orden aprobada",0,[g,x('orden campesina<br>(carta grande)',190),h('Campesinos: 3 de 5'),g,b('Continuar')],"Todos, a la vez"]]}]],
+['Poderes y destierro',[
+ {t:'Ejemplo: Registrar',p:[["12a. Poder",1,[h('Eva es del equipo…'),x('mantén pulsado 3 segundos<br>para verlo',220),m('Puedes decir la verdad… o no.'),g,b('Hecho')],"Ana, Alcalde"],
+ ["12b. Poder",0,[tab,h('Ana ha registrado a Eva'),m('Solo Ana sabe el resultado.'),g,bar],"Los demás"]]},
+ [["13. Desterrado",0,[tab,h('Te han desterrado'),m('Puedes seguir la partida, pero no hablar, votar ni gobernar.'),g,bar],"Ve solo lo público."]]]],
+['Cuando algo falla y final',[
+ [["14. Sin conexión",0,[al('Sin conexión. Volviendo a entrar…'),tab,h('Tu sitio está guardado'),m('No cierres la página. Al volver la cobertura, sigues donde estabas.'),g,bar],"En el móvil que falla."],
+ ["15. Falta alguien",0,[al('Carla está desconectada'),tab,h('Esperando a que vote Carla'),m('La partida la espera.'),g,b('Dejar libre su sitio','v'),bar],"En los demás. El botón, solo al anfitrión."],
+ ["16. Dejar libre",0,[h('¿Dejar libre el sitio de Carla?'),m('Quien lo ocupe desde otro móvil verá su papel. Se avisará a todos.'),qr,cod,g,b('Dejarlo libre'),b('Seguir esperando','v')],"Queda en la crónica."],
+ ["17. Fin",0,[x('escena final',100),h('Ganan los Campesinos'),c('Ana: Campesinos'),c('Carla: Lobo Alfa'),c('Eva: Lobos'),g,b('Otra con los mismos'),b('Cerrar la sala','v')],"Los botones, solo al anfitrión."]]]]];
+const pan=([n,o,l,d])=>`<div class="p"><b>${n}</b><div class="t ${o?'o':''}">${l.join('')}</div><p>${d}</p></div>`;
+z.innerHTML=F.map(([t,gs])=>`<h2>${t}</h2><div class="fila">${gs.map(q=>Array.isArray(q)?q.map(pan).join(''):`<figure class="par"><figcaption>${q.t}</figcaption>${q.p.map(pan).join('')}</figure>`).join('')}</div>`).join('')
+}</script></body></html>
