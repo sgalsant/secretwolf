@@ -1,42 +1,22 @@
-/* Ambientaciones. Para añadir otra: copia un bloque de TEMAS, cambia sus textos,
-   dale dibujos en dibujos.js y colores en estilos.css (data-tema). La lógica no se toca. */
+/* Nombres y textos del juego, separados de la lógica para poder retocarlos. */
 (function () {
   'use strict';
-  const TEMAS = {
-    aldea: {
-      titulo: 'SecretWolf', opcion: 'Campesinos y lobos', color: '#3a1726',
-      lema: 'Hay lobos en el concejo de la aldea.',
-      dibujo: 'Una aldea al anochecer y, delante, un lobo disfrazado de oveja',
-      historia: 'En el concejo de la aldea se han colado lobos con piel de cordero. Los <b>Campesinos</b> son mayoría y no saben quién es quién. Los <b>Lobos</b> se conocen y protegen a su jefe, <b>el Lobo Alfa</b>.',
-      equipo: { pueblo: 'Campesinos', banda: 'Lobos' },
-      gana: { pueblo: 'Ganan los Campesinos', banda: 'Ganan los Lobos' },
-      ganaCorto: { pueblo: 'ganan los Campesinos', banda: 'ganan los Lobos' },
-      sois: 'Campesinos',
-      orden: { pueblo: 'orden campesina', banda: 'orden lobuna' }, ordenes: { pueblo: 'órdenes campesinas', banda: 'órdenes lobunas' },
-      papel: { pueblo: 'Campesinos', banda: 'Lobos', jefe: 'Lobo Alfa' }, tuEquipo: 'Tu equipo son los Lobos.',
-      jefe: { el: 'el Lobo Alfa', El: 'El Lobo Alfa', al: 'al Lobo Alfa' }, comoBanda: 'el Lobo Alfa aparece como Lobos',
-      a: { n: 'Alcalde', el: 'el Alcalde', El: 'El Alcalde', al: 'al Alcalde', como: 'como Alcalde' },
-      c: { n: 'Alguacil', el: 'el Alguacil', El: 'El Alguacil', al: 'al Alguacil', como: 'como Alguacil' },
-      contador: 'Luna', elContador: 'la Luna', caos: 'Luna llena', elCaos: 'la Luna llena',
-      final: { pueblo: 'Cinco órdenes campesinas: la aldea duerme tranquila.', banda: 'Seis órdenes lobunas: el monte ha bajado a la aldea.' },
-    },
-    faro: {
-      titulo: 'Luz Falsa', opcion: 'Faro y niebla', color: '#0d3b41',
-      lema: 'Alguien del pueblo quiere hundir los barcos.',
-      dibujo: 'Un faro, un barco y alguien con un farol en el acantilado',
-      historia: 'Puerto Bruma vive de su faro, pero en el concejo se esconde una banda que enciende luces falsas para hundir barcos. La gente del <b>Faro</b> es mayoría y no sabe quién es quién. La banda de la <b>Niebla</b> se conoce y protege a su jefe, <b>el Kraken</b>.',
-      equipo: { pueblo: 'Faro', banda: 'Niebla' },
-      gana: { pueblo: 'Gana el Faro', banda: 'Gana la Niebla' },
-      ganaCorto: { pueblo: 'gana el Faro', banda: 'gana la Niebla' },
-      sois: 'del Faro',
-      orden: { pueblo: 'orden de Faro', banda: 'orden de Niebla' }, ordenes: { pueblo: 'órdenes de Faro', banda: 'órdenes de Niebla' },
-      papel: { pueblo: 'Gente del Faro', banda: 'Banda de la Niebla', jefe: 'El Kraken' }, tuEquipo: 'Tu equipo es la Niebla.',
-      jefe: { el: 'el Kraken', El: 'El Kraken', al: 'al Kraken' }, comoBanda: 'el Kraken aparece como Niebla',
-      a: { n: 'Alcaldía', el: 'la Alcaldía', El: 'La Alcaldía', al: 'a la Alcaldía', como: 'para la Alcaldía' },
-      c: { n: 'Capitanía', el: 'la Capitanía', El: 'La Capitanía', al: 'a la Capitanía', como: 'para la Capitanía' },
-      contador: 'Marejada', elContador: 'la Marejada', caos: 'Temporal', elCaos: 'el Temporal',
-      final: { pueblo: 'Cinco órdenes de Faro: la luz guía a todos los barcos a puerto.', banda: 'Seis órdenes de Niebla: ya nadie distingue la costa.' },
-    },
+  const BASE = {
+    titulo: 'SecretWolf',
+    lema: 'Hay lobos en el concejo de la aldea.',
+    dibujo: 'Una aldea al anochecer y, delante, un lobo disfrazado de oveja',
+    historia: 'En el concejo de la aldea se han colado lobos con piel de cordero. Los <b>Campesinos</b> son mayoría y no saben quién es quién. Los <b>Lobos</b> se conocen y protegen a su jefe, <b>el Lobo Alfa</b>.',
+    equipo: { pueblo: 'Campesinos', banda: 'Lobos' },
+    gana: { pueblo: 'Ganan los Campesinos', banda: 'Ganan los Lobos' },
+    ganaCorto: { pueblo: 'ganan los Campesinos', banda: 'ganan los Lobos' },
+    sois: 'Campesinos',
+    orden: { pueblo: 'orden campesina', banda: 'orden lobuna' }, ordenes: { pueblo: 'órdenes campesinas', banda: 'órdenes lobunas' },
+    papel: { pueblo: 'Campesinos', banda: 'Lobos', jefe: 'Lobo Alfa' }, tuEquipo: 'Tu equipo son los Lobos.',
+    jefe: { el: 'el Lobo Alfa', El: 'El Lobo Alfa', al: 'al Lobo Alfa' }, comoBanda: 'el Lobo Alfa aparece como Lobos',
+    a: { n: 'Alcalde', el: 'el Alcalde', El: 'El Alcalde', al: 'al Alcalde', como: 'como Alcalde' },
+    c: { n: 'Alguacil', el: 'el Alguacil', El: 'El Alguacil', al: 'al Alguacil', como: 'como Alguacil' },
+    contador: 'Luna', elContador: 'la Luna', caos: 'Luna llena', elCaos: 'la Luna llena',
+    final: { pueblo: 'Cinco órdenes campesinas: la aldea duerme tranquila.', banda: 'Seis órdenes lobunas: el monte ha bajado a la aldea.' },
   };
 
   function completar(t) {
@@ -76,5 +56,5 @@
 <p class="nota">Mecánica basada en <i>Secret Hitler</i>, de Mike Boxleiter, Tommy Maranges y Mac Schubert (CC BY-NC-SA 4.0). Adaptación no oficial, con nombre, ambientación, textos y dibujos propios, bajo la misma licencia.</p>`,
     });
   }
-  window.Temas = Object.fromEntries(Object.entries(TEMAS).map(([k, t]) => [k, completar(t)]));
+  window.Textos = completar(BASE);
 })();

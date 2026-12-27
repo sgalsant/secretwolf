@@ -9,7 +9,7 @@
     mediana: [null, 'registrar', 'ceder', 'desterrar', 'desterrar'],
     grande: ['registrar', 'registrar', 'ceder', 'desterrar', 'desterrar'],
   };
-  const META_PUEBLO = 5, META_BANDA = 6, MAX_MAREJADA = 3;
+  const META_PUEBLO = 5, META_BANDA = 6, MAX_LUNA = 3;
 
   function azar(n) {
     const c = raiz.crypto;
@@ -47,10 +47,10 @@
       jugadores: nombres.map((nombre, i) => ({ nombre, papel: papeles[i], vivo: true, registrado: false })),
       mazo: barajar([...Array(6).fill('pueblo'), ...Array(11).fill('banda')]),
       descartes: [], mano: [],
-      pueblo: 0, banda: 0, marejada: 0, ronda: 1,
+      pueblo: 0, banda: 0, luna: 0, ronda: 1,
       turno: primero,      // a quién le toca por orden de mesa
-      alcaldia: primero,   // quién ocupa la Alcaldía ahora (distinto de turno si se cedió el mando)
-      capitania: null,
+      alcalde: primero,   // quién ocupa el cargo de Alcalde ahora (distinto de turno si se cedió el mando)
+      alguacil: null,
       ultimo: null,        // último gobierno elegido: { a, c }
       rechazoNegado: false,
       poder: null, objetivo: null,
@@ -73,11 +73,11 @@
     enFase(s, 'reparto');
     if (++s.visto < s.jugadores.length) return;
     s.fase = 'propuesta';
-    s.avisos.push({ tipo: 'inicio', a: s.alcaldia });
+    s.avisos.push({ tipo: 'inicio', a: s.alcalde });
   }
 
-  function puedeCapitania(s, i) {
-    if (i === s.alcaldia || !s.jugadores[i].vivo) return false;
+  function puedeAlguacil(s, i) {
+    if (i === s.alcalde || !s.jugadores[i].vivo) return false;
     if (!s.ultimo) return true;
     if (i === s.ultimo.c) return false;
     return !(i === s.ultimo.a && vivos(s).length > 5);
@@ -85,8 +85,8 @@
 
   function proponer(s, i) {
     enFase(s, 'propuesta');
-    exigir(puedeCapitania(s, i), 'Esa persona no puede ocupar la Capitanía');
-    s.capitania = i;
+    exigir(puedeAlguacil(s, i), 'Esa persona no puede ocupar el cargo de Alguacil');
+    s.alguacil = i;
     s.votos = {};
     s.fase = 'votacion';
   }
@@ -94,7 +94,7 @@
   function retirarPropuesta(s) {
     enFase(s, 'votacion');
     exigir(!Object.keys(s.votos).length, 'Ya hay votos');
-    s.capitania = null;
+    s.alguacil = null;
     s.fase = 'propuesta';
   }
 
@@ -104,36 +104,36 @@
     exigir(electores.every(i => typeof votos[i] === 'boolean'), 'Faltan votos');
     const si = electores.filter(i => votos[i]), no = electores.filter(i => !votos[i]);
     const elegido = si.length > electores.length / 2;
-    const entrada = { ronda: s.ronda, a: s.alcaldia, c: s.capitania, si, no, elegido, orden: null };
+    const entrada = { ronda: s.ronda, a: s.alcalde, c: s.alguacil, si, no, elegido, orden: null };
     s.cronica.push(entrada);
     s.votos = {};
-    const aviso = { tipo: 'voto', a: s.alcaldia, c: s.capitania, si, no, elegido };
+    const aviso = { tipo: 'voto', a: s.alcalde, c: s.alguacil, si, no, elegido };
     s.avisos.push(aviso);
     if (!elegido) {
-      subirMarejada(s);
-      aviso.marejada = Math.min(MAX_MAREJADA, s.fase === 'fin' || s.marejada === 0 ? MAX_MAREJADA : s.marejada);
+      avanzarLuna(s);
+      aviso.luna = Math.min(MAX_LUNA, s.fase === 'fin' || s.luna === 0 ? MAX_LUNA : s.luna);
       return;
     }
-    s.marejada = 0;
-    s.ultimo = { a: s.alcaldia, c: s.capitania };
+    s.luna = 0;
+    s.ultimo = { a: s.alcalde, c: s.alguacil };
     if (s.banda >= 3) {
-      if (s.jugadores[s.capitania].papel === 'jefe') return terminar(s, 'banda', 'jefe-elegido');
+      if (s.jugadores[s.alguacil].papel === 'jefe') return terminar(s, 'banda', 'jefe-elegido');
       aviso.descartadoJefe = true;
     }
     s.mano = s.mazo.splice(0, 3);
     s.rechazoNegado = false;
-    s.fase = 'sesionAlcaldia';
+    s.fase = 'sesionAlcalde';
   }
 
   function descartar(s, k) {
-    enFase(s, 'sesionAlcaldia');
+    enFase(s, 'sesionAlcalde');
     exigir(k >= 0 && k < 3, 'Carta no válida');
     s.descartes.push(...s.mano.splice(k, 1));
-    s.fase = 'sesionCapitania';
+    s.fase = 'sesionAlguacil';
   }
 
   function aprobar(s, k) {
-    enFase(s, 'sesionCapitania');
+    enFase(s, 'sesionAlguacil');
     exigir(k === 0 || k === 1, 'Carta no válida');
     const orden = s.mano[k];
     s.descartes.push(s.mano[1 - k]);
@@ -141,13 +141,13 @@
     s.cronica[s.cronica.length - 1].orden = orden;
     colocar(s, orden);
     const poder = orden === 'banda' && !s.ganador ? poderes(s.jugadores.length)[s.banda - 1] : null;
-    s.avisos.push({ tipo: 'orden', orden, total: s[orden], poder, a: s.alcaldia, rechazo: orden === 'banda' && s.banda === 5 });
+    s.avisos.push({ tipo: 'orden', orden, total: s[orden], poder, a: s.alcalde, rechazo: orden === 'banda' && s.banda === 5 });
     if (s.ganador) return;
     rebarajar(s);
     if (poder) { s.poder = poder; s.objetivo = null; s.fase = 'poder'; } else siguiente(s);
   }
 
-  const puedePedirRechazo = s => s.fase === 'sesionCapitania' && s.banda >= 5 && !s.rechazoNegado;
+  const puedePedirRechazo = s => s.fase === 'sesionAlguacil' && s.banda >= 5 && !s.rechazoNegado;
 
   function pedirRechazo(s) {
     exigir(puedePedirRechazo(s), 'Ahora no se puede pedir el rechazo');
@@ -156,17 +156,17 @@
 
   function responderRechazo(s, acepta) {
     enFase(s, 'rechazo');
-    if (!acepta) { s.rechazoNegado = true; s.fase = 'sesionCapitania'; return; }
+    if (!acepta) { s.rechazoNegado = true; s.fase = 'sesionAlguacil'; return; }
     s.descartes.push(...s.mano);
     s.mano = [];
     s.cronica[s.cronica.length - 1].orden = 'rechazada';
-    s.avisos.push({ tipo: 'rechazo', a: s.alcaldia, c: s.capitania });
+    s.avisos.push({ tipo: 'rechazo', a: s.alcalde, c: s.alguacil });
     rebarajar(s);
-    subirMarejada(s);
+    avanzarLuna(s);
   }
 
   function puedeSerObjetivo(s, i) {
-    return i !== s.alcaldia && s.jugadores[i].vivo && !(s.poder === 'registrar' && s.jugadores[i].registrado);
+    return i !== s.alcalde && s.jugadores[i].vivo && !(s.poder === 'registrar' && s.jugadores[i].registrado);
   }
 
   /* Poderes con objetivo. «registrar» deja el resultado pendiente de ver hasta cerrarPoder(). */
@@ -215,14 +215,14 @@
     s.descartes = [];
   }
 
-  function subirMarejada(s) {
-    if (++s.marejada >= MAX_MAREJADA) {
-      s.marejada = 0;
+  function avanzarLuna(s) {
+    if (++s.luna >= MAX_LUNA) {
+      s.luna = 0;
       s.ultimo = null;
       const orden = s.mazo.shift();
       colocar(s, orden);
-      s.avisos.push({ tipo: 'temporal', orden, total: s[orden], rechazo: orden === 'banda' && s.banda === 5 });
-      s.cronica.push({ ronda: s.ronda, temporal: true, orden });
+      s.avisos.push({ tipo: 'lunaLlena', orden, total: s[orden], rechazo: orden === 'banda' && s.banda === 5 });
+      s.cronica.push({ ronda: s.ronda, lunaLlena: true, orden });
       if (s.ganador) return;
       rebarajar(s);
     }
@@ -235,9 +235,9 @@
     nuevaRonda(s, s.turno);
   }
 
-  function nuevaRonda(s, alcaldia) {
-    s.alcaldia = alcaldia;
-    s.capitania = null;
+  function nuevaRonda(s, alcalde) {
+    s.alcalde = alcalde;
+    s.alguacil = null;
     s.ronda++;
     s.fase = 'propuesta';
   }
@@ -249,7 +249,7 @@
   }
 
   raiz.Motor = {
-    META_PUEBLO, META_BANDA, MAX_MAREJADA, poderes, equipo, vivos, crear, conoce, papelVisto, puedeCapitania, proponer, retirarPropuesta,
+    META_PUEBLO, META_BANDA, MAX_LUNA, poderes, equipo, vivos, crear, conoce, papelVisto, puedeAlguacil, proponer, retirarPropuesta,
     votar, descartar, aprobar, puedePedirRechazo, pedirRechazo, responderRechazo, puedeSerObjetivo, usarPoder, cerrarPoder,
   };
   if (typeof module !== 'undefined') module.exports = raiz.Motor;

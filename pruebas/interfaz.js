@@ -5,7 +5,7 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
   const b = await chromium.launch(), fallos = [], hechas = new Set(), fines = {};
   const partidas = [[5, 'pulgar', 'iPhone SE'], [7, 'movil', 'iPhone 13'], [10, 'pulgar', 'Pixel 7'], [8, 'pulgar', 'iPhone 13'], [6, 'movil', 'iPhone SE'], [9, 'pulgar', 'iPhone SE'], [7, 'pulgar', 'iPhone 13'], [10, 'pulgar', 'iPhone 13']];
   const jugar = async ([n, modo, disp]) => {
-    const { defaultBrowserType, ...d } = devices[disp], cx = await b.newContext(d), p = await cx.newPage();
+    const { defaultBrowserType, ...d } = devices[disp], cx = await b.newContext(d), p = await cx.newPage(); p.setDefaultTimeout(5000);
     p.on('pageerror', e => fallos.push(String(e)));
     await p.clock.install();
     await p.goto('file://' + path.resolve(__dirname, '../index.html'));
@@ -17,14 +17,13 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
       if (r.ancho || r.alto || r.fuera) fallos.push(disp + ' desborda: ' + JSON.stringify(r));
       return r.t;
     };
-    const foto = async c => { const k = (await p.evaluate(() => document.documentElement.dataset.tema)) + '-' + c; if (dir && !hechas.has(k)) { hechas.add(k); await p.waitForTimeout(500); await p.screenshot({ path: `${dir}/${k}.png` }); } };
+    const foto = async c => { const k = c; if (dir && !hechas.has(k)) { hechas.add(k); await p.waitForTimeout(500); await p.screenshot({ path: `${dir}/${k}.png` }); } };
     await revisa(); await foto('portada');
     await p.tap('#b-nueva');
     for (let i = 5; i < n; i++) await p.tap('#b-anadir');
     const nombres = ['Ana', 'Bruno', 'Carla', 'Dani', 'Maximiliano JJ', 'Fran', 'Gara', 'Hugo', 'Inés', 'Yeray'];
     for (let i = 0; i < n; i++) await p.fill('#n' + i, nombres[i]);
-    const tema = n % 3 ? 'aldea' : 'faro';
-    await p.tap('#t-' + tema); await p.tap('#v-' + modo); await p.tap('#g-' + (n === 8 ? 0 : 1)); await revisa(); await foto('jugadores'); await p.tap('#b-repartir');
+    await p.tap('#v-' + modo); await p.tap('#g-' + (n === 8 ? 0 : 1)); await revisa(); await foto('jugadores'); await p.tap('#b-repartir');
     let pasos = 0;
     for (; pasos < 1500; pasos++) {
       const t = await revisa(), s = await p.evaluate(() => JSON.parse(localStorage['pieldecordero.v1']).partida);

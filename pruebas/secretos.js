@@ -5,10 +5,10 @@ const M = require('../js/motor.js'), CLAVE = 'pieldecordero.v1';
   const b = await chromium.launch(), { defaultBrowserType, ...d } = devices['iPhone 13'], url = 'file://' + path.resolve(__dirname, '../index.html');
   const abrir = async (prepara) => {
     const s = M.crear(['Ana', 'Bruno', 'Carla', 'Dani', 'Eva']);
-    s.turno = s.alcaldia = 0; s.fase = 'propuesta'; s.codigos = { 0: '1111', 1: '2222', 2: '3333', 3: '4444', 4: '5555' }; s.cambios = [];
+    s.turno = s.alcalde = 0; s.fase = 'propuesta'; s.codigos = { 0: '1111', 1: '2222', 2: '3333', 3: '4444', 4: '5555' }; s.cambios = [];
     ['pueblo', 'pueblo', 'pueblo', 'banda', 'jefe'].forEach((x, i) => { s.jugadores[i].papel = x; });
     prepara?.(s);
-    const cx = await b.newContext(d), p = await cx.newPage();
+    const cx = await b.newContext(d), p = await cx.newPage(); p.setDefaultTimeout(5000);
     await p.clock.install();
     await p.goto(url);
     await p.evaluate(([k, v]) => localStorage.setItem(k, v), [CLAVE, JSON.stringify({ pantalla: 'juego', partida: s })]);
@@ -77,6 +77,15 @@ const M = require('../js/motor.js'), CLAVE = 'pieldecordero.v1';
       const p = await abrir(s => { sesion(s); s.avisos = []; delete s.codigos; delete s.cambios; });
       await p.clock.runFor(800); await p.tap('#b-abrir'); assert.equal(await hay(p, '.carta'), 3);
     },
+  };
+  pruebas['una partida guardada con la V1.0 se puede continuar'] = async () => {
+    const p = await abrir(s => {
+      sesion(s); s.avisos = []; s.marejada = s.luna; s.alcaldia = s.alcalde; s.capitania = s.alguacil; s.fase = 'sesionAlcaldia';
+      delete s.luna; delete s.alcalde; delete s.alguacil;
+    });
+    assert.match(await p.textContent('.cortina'), /Ana/);
+    await p.clock.runFor(800); await p.tap('#b-abrir'); await marcar(p, '1111'); await p.tap('#c0'); await p.tap('.pie .ppal');
+    assert.match(await p.textContent('.cortina'), /Bruno/);
   };
   let mal = 0;
   await Promise.all(Object.entries(pruebas).map(async ([n, f]) => { try { await f(); console.log('ok   ' + n); } catch (e) { mal++; console.log('MAL  ' + n + '\n' + e.message); } }));

@@ -9,7 +9,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abrie
 
 - `REGLAS.md`: reglas y decisiones de diseño.
 - `bocetos/`: bocetos de las pantallas.
-- `js/motor.js`: reglas del juego. `js/app.js`: interfaz. `js/textos.js` y `js/dibujos.js`: ambientaciones.
+- `js/motor.js`: reglas del juego. `js/app.js`: interfaz. `js/textos.js` y `js/dibujos.js`: textos e ilustraciones.
 
 ## Pruebas
 

@@ -1,7 +1,6 @@
 @font-face{font-family:"Passion One";src:url(fuentes/passion-one.woff2);font-display:swap}
 @font-face{font-family:Figtree;src:url(fuentes/figtree.woff2);font-weight:400 800;font-display:swap}
-:root{color-scheme:dark;--casilla:#0f424a;--trazo:#7fb0ae;--fondo:#0d3b41;--hondo:#092c31;--panel:#16525a;--tinta:#fff8e8;--suave:#b9d6d2;--coral:#ff6b4f;--luz:#ffd84d;--bruma:#d3c6df;--papel:#fff8e8;--oscuro:#08262b}
-[data-tema=aldea]{--fondo:#3a1726;--hondo:#260d18;--panel:#602c41;--tinta:#fff4de;--suave:#e6c3c6;--coral:#ff7d55;--luz:#ffcf5c;--bruma:#c3d0dc;--papel:#fff4de;--oscuro:#220a14;--casilla:#4a1f32;--trazo:#c88f9c}
+:root{color-scheme:dark;--fondo:#3a1726;--hondo:#260d18;--panel:#602c41;--tinta:#fff4de;--suave:#e6c3c6;--coral:#ff7d55;--luz:#ffcf5c;--bruma:#c3d0dc;--papel:#fff4de;--oscuro:#220a14;--casilla:#4a1f32;--trazo:#c88f9c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}

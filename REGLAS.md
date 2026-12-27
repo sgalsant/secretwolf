@@ -1,30 +1,27 @@
 # SecretWolf — reglas procesadas
 
 Documento previo a la implementación. Resume con palabras propias el reglamento en PDF
-aportado (*Secret Hitler*, traducción de la A. C. Minas Tirith) y lo traduce a ambientaciones
-originales. Las secciones 2 a 9 son la especificación del motor (`js/motor.js`).
+aportado (*Secret Hitler*, traducción de la A. C. Minas Tirith) y lo adapta a una aldea con
+lobos infiltrados. Las secciones 2 a 9 son la especificación del motor (`js/motor.js`).
 
-## 1. Ambientaciones y equivalencias
+## 1. Equivalencias
 
-La ambientación se elige al preparar la partida y solo cambia nombres, textos, dibujos y colores.
-El resto del documento usa los nombres de la primera.
-
-| En el reglamento (PDF) | Campesinos y lobos | Faro y niebla | En el código |
-|---|---|---|---|
-| Liberales | **Campesinos** | Faro | `pueblo` |
-| Fascistas | **Lobos** | Niebla | `banda` |
-| Hitler | **Lobo Alfa** | el Kraken | `jefe` |
-| Presidente | **Alcalde** | Alcaldía | `alcaldia` |
-| Canciller | **Alguacil** | Capitanía | `capitania` |
-| Política liberal / fascista | **Orden campesina / lobuna** | Orden de Faro / de Niebla | `pueblo` / `banda` |
-| Contador de elecciones | **Luna** | Marejada | `marejada` |
-| Aprobación por la población | **Luna llena** | Temporal | `temporal` |
-| ¡Ja! / ¡Nein! | Sí / No | Sí / No | `true` / `false` |
-| Investigar lealtad | Registrar | Registrar | `registrar` |
-| Elecciones especiales | Ceder el mando | Ceder el mando | `ceder` |
-| Prever políticas | Otear | Otear | `otear` |
-| Ejecución | Desterrar | Desterrar | `desterrar` |
-| Derecho a veto | Rechazar las órdenes | Rechazar las órdenes | `rechazo` |
+| En el reglamento (PDF) | En SecretWolf | En el código |
+|---|---|---|
+| Liberales | **Campesinos** | `pueblo` |
+| Fascistas | **Lobos** | `banda` |
+| Hitler | **Lobo Alfa** | `jefe` |
+| Presidente | **Alcalde** | `alcalde` |
+| Canciller | **Alguacil** | `alguacil` |
+| Política liberal / fascista | **Orden campesina / lobuna** | `pueblo` / `banda` |
+| Contador de elecciones | **Luna** | `luna` |
+| Aprobación por la población | **Luna llena** | `lunaLlena` |
+| ¡Ja! / ¡Nein! | Sí / No | `true` / `false` |
+| Investigar lealtad | Registrar | `registrar` |
+| Elecciones especiales | Ceder el mando | `ceder` |
+| Prever políticas | Otear | `otear` |
+| Ejecución | Desterrar | `desterrar` |
+| Derecho a veto | Rechazar las órdenes | `rechazo` |
 
 ## 2. Objetivo
 

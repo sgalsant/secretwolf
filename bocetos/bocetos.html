@@ -20,8 +20,8 @@ h=t=>`<div class="h">${t}</div>`,g='<div class="g"></div>',x=(t,a)=>`<div class=
 k=(t,f='')=>`<div class="k ${f}">${t}</div>`,ca=(t,f='')=>`<div class="carta ${f}">${t}</div>`,m=t=>`<div class="m">${t}</div>`;
 const cort=(n,q)=>[g,m('Pasa el móvil a'),`<div class="h m" style="font-size:40px">${n}</div>`,m(q),g,b(`Soy ${n}`)];
 const F=[["Antes de jugar",[
-["1. Portada",0,[x('dibujo de la<br>ambientación',215),h('SecretWolf'),b('Nueva partida'),b('Continuar partida','v'),b('Reglas','v')],"«Continuar» solo sale si hay una partida a medias."],
-["2. Jugadores",0,[h('¿Quién juega?'),c('1 Ana &nbsp; ↑ ✕'),c('2 Bruno &nbsp; ↑ ✕'),c('…'),c('+ Añadir (5 a 10)','d'),'Ambientación:',r(c('Lobos','s'),c('Faro')),'Votar:',r(c('Con el pulgar','s'),c('Pasando el móvil')),g,b('Repartir papeles')],"En el orden de la mesa. Recuerda los nombres de la última vez."],
+["1. Portada",0,[x('dibujo: lobo con<br>piel de cordero',215),h('SecretWolf'),b('Nueva partida'),b('Continuar partida','v'),b('Reglas','v')],"«Continuar» solo sale si hay una partida a medias."],
+["2. Jugadores",0,[h('¿Quién juega?'),c('1 Ana &nbsp; ↑ ✕'),c('2 Bruno &nbsp; ↑ ✕'),c('…'),c('+ Añadir (5 a 10)','d'),'Votar:',r(c('Con el pulgar','s'),c('Pasando el móvil')),g,b('Repartir papeles')],"En el orden de la mesa. Recuerda los nombres de la última vez."],
 ["3. Cortina",1,cort('Ana','para ver tu papel'),"Se repite antes de cualquier secreto."],
 ["3b. Código personal",1,[h('Código de Ana'),m('● ● ○ ○'),r(c(1),c(2),c(3)),r(c(4),c(5),c(6)),r(c(7),c(8),c(9)),r('',c(0),c('⌫')),g,b('He olvidado mi código','v')],"Se elige al recibir el papel. Cambiarlo avisa a toda la mesa."],
 ["4. Tu papel",1,[h('Ana'),x('mantén pulsado<br>para ver tu papel',250),c('Lo que sabes: …'),g,b('Ya lo he visto')],"Cuenta atrás de 3 segundos antes de mostrarlo. Al soltar se tapa. Mismo formato y color para todos los papeles."]]],
