@@ -126,7 +126,8 @@ Con 5 órdenes lobunas aprobadas, el Alguacil puede pedir el rechazo de las dos 
 - **Todo secreto va tras una cortina** («Pasa el móvil a X») y, salvo que se desactive, tras el
   **código personal** de cuatro cifras que cada cual elige al recibir su papel. Votar solo pide la cortina.
 - **Código olvidado:** se puede cambiar, pero se avisa en el tablero y queda en la crónica.
-- **Papel, registro y oteo** se ven solo **mientras se mantiene pulsado**.
+- **Papel, registro y oteo** se ven al **mantener pulsado 3 segundos**, con cuenta atrás, y solo hasta que se suelta.
+  Si se suelta antes de tiempo, no se ve nada.
 - **Se tapa solo** al salir de la aplicación, al bloquear el móvil o tras 30 segundos sin tocar.
 - **Un doble toque no abre la cortina**: el botón tarda 0,7 segundos en responder.
 - La pantalla del papel tiene el **mismo formato para todos**, para no delatar a nadie por lo que tarda.

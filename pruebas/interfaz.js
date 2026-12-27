@@ -36,7 +36,7 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
       if (await esta('.cortina')) await p.clock.runFor(710);
       if (await esta('#tapa')) {
         await foto(k + '-tapada');
-        const c = await p.locator('#tapa').boundingBox(); await p.mouse.move(c.x + 60, c.y + 60); await p.mouse.down();
+        const c = await p.locator('#tapa').boundingBox(); await p.mouse.move(c.x + 60, c.y + 60); await p.mouse.down(); await foto(k + '-contando'); await p.clock.runFor(3100); if (!await p.locator('#tapa.ver').count()) fallos.push('no se destapa');
         const des = await p.evaluate(() => { const e = document.querySelector('#tapa'); return [...e.querySelectorAll('.carta')].some(c => c.scrollWidth > c.clientWidth + 1) || e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; });
         if (des) fallos.push(disp + ' secreto cortado en ' + k);
         await foto(k + (s.fase === 'reparto' ? '-' + s.jugadores[s.visto].papel : ''));

@@ -43,8 +43,24 @@ const M = require('../js/motor.js'), CLAVE = 'pieldecordero.v1';
       await marcar(p, '5555'); assert.equal(await hay(p, '#tapa'), 1);
       const texto = () => p.evaluate(() => document.getElementById('app').textContent);
       assert.doesNotMatch(await texto(), /Alfa/);
-      const c = await p.locator('#tapa').boundingBox(); await p.mouse.move(c.x + 50, c.y + 50); await p.mouse.down(); assert.match(await texto(), /Lobo Alfa/);
-      await p.mouse.up(); assert.doesNotMatch(await texto(), /Alfa/);
+      const c = await p.locator('#tapa').boundingBox(); 
+      // con un dedo de verdad (eventos táctiles), no con el ratón
+      const cdp = await p.context().newCDPSession(p), dedo = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+      const donde = [{ x: c.x + c.width / 2, y: c.y + c.height / 2 }];
+      await dedo('touchStart', donde); assert.match(await texto(), /3No sueltes/);
+      await p.clock.runFor(1050); assert.match(await texto(), /2No sueltes/);
+      await p.clock.runFor(1000); assert.match(await texto(), /1No sueltes/); assert.doesNotMatch(await texto(), /Alfa/);
+      await dedo('touchEnd', []); await p.clock.runFor(5000); assert.doesNotMatch(await texto(), /Alfa|sueltes/, 'soltar antes de tiempo no enseña nada');
+      await dedo('touchStart', donde); await p.clock.runFor(3050); assert.match(await texto(), /Lobo Alfa/);
+      await dedo('touchEnd', []); assert.doesNotMatch(await texto(), /Alfa/);
+    },
+    'no se puede pasar el móvil sin haber visto el papel': async () => {
+      const p = await abrir(s => { s.fase = 'reparto'; }), b = () => p.locator('#b-papelVisto').isDisabled();
+      await p.clock.runFor(800); await p.tap('#b-abrir'); await marcar(p, '1111');
+      const c = await p.locator('#tapa').boundingBox(); 
+      await p.mouse.move(c.x + 50, c.y + 50);
+      await p.mouse.down(); await p.clock.runFor(1500); await p.mouse.up(); assert.equal(await b(), true);
+      await p.mouse.down(); await p.clock.runFor(3100); await p.mouse.up(); assert.equal(await b(), false);
     },
     'cambiar un código ajeno deja aviso en el tablero': async () => {
       const p = await abrir();

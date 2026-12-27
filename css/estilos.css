@@ -66,6 +66,8 @@ button:disabled{opacity:.45;cursor:default}
 .privada{background:var(--hondo)}.privada .pie{background:none}
 .cortina .grande{font-size:clamp(60px,19vw,92px);overflow-wrap:anywhere;color:var(--luz)}
 .tapa{flex:1;min-height:300px;width:100%;border-radius:22px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;touch-action:none;-webkit-touch-callout:none;font-weight:600}
+.tapa *{pointer-events:none} /* el toque es siempre de la tapa: así soltar el dedo se detecta aunque cambie su contenido */
+.tapa.contando .grande{font-size:150px;color:var(--luz)}.tapa.contando{transform:none}
 .tapa.ver{background:var(--papel);color:var(--oscuro);transform:none}
 .tapa .ico{width:104px;height:104px}.tapa .grande{font-size:42px}.tapa p{max-width:30ch}
 .tapa:has(.mini){padding:10px}.tapa .mini{display:flex;gap:10px;width:100%}

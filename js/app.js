@@ -2,7 +2,7 @@
 {
   'use strict';
   const M = window.Motor, Temas = window.Temas, app = document.getElementById('app');
-  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000;
+  const CLAVE = 'pieldecordero.v1' /* nombre antiguo: se mantiene para no perder partidas guardadas */, LETRAS_MAX = 14, CIFRAS = 4, REPOSO = 30000, ESPERA = 3; // ESPERA: segundos que hay que mantener pulsado
   const vacio = () => ({ pantalla: 'portada', nombres: ['', '', '', '', ''], modoVoto: 'pulgar', tema: 'aldea', conCodigo: true, partida: null });
   let T, D; // textos y dibujos de la ambientación elegida
   let G = vacio();
@@ -75,7 +75,7 @@
 
   const cortina = (i, para, ac = 'abrir') => pantalla(`<p>Pasa el móvil a</p><div class="grande" role="heading" aria-level="1" tabindex="-1">${nom(i)}</div><p class="suave">${para}</p>`,
     boton(ac, `Soy ${nom(i)}`), { clase: 'privada cortina', centro: true });
-  const tapa = texto => `<button type="button" id="tapa" class="tapa" data-tapa><span>Mantén pulsado<br>${texto}</span></button>`;
+  const tapa = texto => `<button type="button" id="tapa" class="tapa" data-tapa><span>Mantén pulsado ${ESPERA} segundos<br>${texto}</span></button>`;
   const carta = (o, extra = '') => `${D[o]}${T.equipo[o]}${extra}`;
   const mano = s => `<div class="cartas">${s.mano.map((o, i) => `<button type="button" id="c${i}" class="carta" data-ac="elegir" data-i="${i}" aria-pressed="${U.sel === i}">${carta(o)}</button>`).join('')}</div>`;
 
@@ -86,7 +86,7 @@
     return `${D[j.papel]}<div class="grande">${t.nombre}</div><p>${t.meta}</p><p>${datos.join('<br>') || 'No sabes quién es nadie. Observa y desconfía.'}</p>`;
   }
 
-  /* Contenido secreto de la tapa. Solo existe en la página mientras se mantiene pulsada. */
+  /* Contenido secreto de la tapa. Solo existe en la página tras la cuenta atrás y mientras se mantiene pulsada. */
   function secreto() {
     const s = G.partida;
     if (U.mirar) return fichaPapel(s, U.mirar.i);
@@ -346,17 +346,28 @@
   });
 
   // Mantener pulsado para ver
-  let destapada = null, cubierta = '';
+  let destapada = null, cubierta = '', reloj = 0;
   function destapar(t) {
     if (destapada) return;
     destapada = t; cubierta = t.innerHTML;
-    t.innerHTML = secreto(); t.classList.add('ver');
+    t.classList.add('contando');
+    contar(t, ESPERA);
+  }
+  function contar(t, quedan) {
+    if (quedan) {
+      t.innerHTML = `<div class="grande">${quedan}</div><span>No sueltes</span>`;
+      reloj = setTimeout(contar, 1000, t, quedan - 1);
+      return;
+    }
+    t.innerHTML = secreto();
+    t.classList.replace('contando', 'ver');
     U.visto = true;
   }
   function tapar() {
     if (!destapada) return;
-    destapada.innerHTML = cubierta; destapada.classList.remove('ver'); destapada = null;
-    app.querySelector('.pie .ppal')?.removeAttribute('disabled');
+    clearTimeout(reloj);
+    destapada.innerHTML = cubierta; destapada.classList.remove('ver', 'contando'); destapada = null;
+    if (U.visto) app.querySelector('.pie .ppal')?.removeAttribute('disabled');
   }
   app.addEventListener('pointerdown', e => { const t = e.target.closest('[data-tapa]'); if (t) destapar(t); });
   app.addEventListener('contextmenu', e => { if (e.target.closest('[data-tapa]')) e.preventDefault(); });
