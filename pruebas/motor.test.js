@@ -20,6 +20,10 @@ test('reparto de papeles por número de jugadores', () => {
   }
   assert.throws(() => M.crear(nombres(4))); assert.throws(() => M.crear(nombres(11)));
 });
+test('tabla de poderes por número de jugadores', () => {
+  const D = 'desterrar', tabla = { 5: [null, null, 'otear', D, D], 7: [null, 'registrar', 'ceder', D, D], 9: ['registrar', 'registrar', 'ceder', D, D] };
+  for (const n of [5, 6, 7, 8, 9, 10]) assert.deepEqual(M.poderes(n), tabla[n - (n + 1) % 2]);
+});
 test('quién conoce a quién', () => {
   const a = lista(5, cinco), b = lista(7, siete);
   assert.deepEqual([0, 3, 4].map(i => M.conoce(a, i).map(x => x.i)), [[], [4], [3]]);

@@ -112,7 +112,7 @@ Con 5 órdenes lobunas aprobadas, el Alguacil puede pedir el rechazo de las dos 
 
 | Punto | Decisión |
 |---|---|
-| **Qué poder hay en cada casilla** (está impreso en los tableros, no en el PDF) | La tabla de la sección 7, que es la de los tableros del juego de mesa |
+| **Qué poder hay en cada casilla** (está impreso en los tableros, no en el PDF) | La tabla de la sección 7. Comprobada el 27-12-2026 con dos versiones de código abierto del juego original (`cozuya/secret-hitler` y `ShrimpCryptid/secret-hitler-online`): coinciden las 15 casillas |
 | «Partida de 5 jugadores» al excluir para Alguacil | Se aplica también cuando **quedan** 5 o menos tras un destierro, como en el reglamento original |
 | Cuándo vuelve a 0 la Luna | Como dice el PDF: al elegirse un gobierno. Por eso, un rechazo de órdenes la deja en 1 |
 | Un gobierno que rechaza las órdenes, ¿cuenta para la exclusión? | Sí: cuenta el último gobierno **elegido** |
