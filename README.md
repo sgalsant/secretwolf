@@ -9,6 +9,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abrie
 
 - `REGLAS.md`: reglas y decisiones de diseño.
 - `CONEXION.md`: cómo funciona el modo de un móvil por persona: conexión, privacidad y seguridad.
+- `prueba/`: [banco de pruebas](https://sgalsant.github.io/secretwolf/prueba/) con todos los móviles de una sala en la misma página.
 - `bocetos/`: bocetos de las pantallas, de un solo móvil y de un móvil por persona.
 - `js/motor.js`: reglas del juego. `js/app.js`: interfaz. `js/textos.js` y `js/dibujos.js`: textos e ilustraciones.
 - `js/sala.js` y `js/qr.js`: modo de un móvil por persona. `servidor/` y `wrangler.jsonc`: su servidor, en Cloudflare.
@@ -20,6 +21,7 @@ node --test pruebas/motor.test.js pruebas/sala.test.mjs
 node pruebas/secretos.js      # nadie ve lo que no le toca (necesita Playwright)
 node pruebas/interfaz.js      # partidas completas (necesita Playwright)
 node pruebas/salas.js         # un móvil por persona; dentro explica cómo arrancar el servidor local
+node pruebas/banco.js         # el banco de pruebas
 ```
 
 ## Publicar una versión
@@ -36,7 +38,7 @@ La release también actualiza la rama `publicado`, que contiene solo el servidor
 2. En el Worker, *Settings → Variables and Secrets*: añadir `CLAVE`, de tipo **Secret**, con 12 caracteres o más.
    Es la que se pide para crear salas. No se escribe nunca en el repositorio. Para cambiarla, basta con editarla ahí.
 
-La dirección del servidor está en `js/sala.js` (`SERVIDOR`).
+La dirección del servidor está en `js/sala.js` (`SERVIDOR_SALAS`).
 
 ## Licencia
 

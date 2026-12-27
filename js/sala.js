@@ -1,11 +1,11 @@
 /* Un móvil por persona: conexión con la sala y pantallas de este modo. Las piezas comunes llegan de app.js en `k`.
    Este móvil solo tiene lo que el servidor le manda (ver() en servidor/sala.mjs). Especificación en CONEXION.md. */
+window.SERVIDOR_SALAS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://secretwolf.sgalsant.workers.dev';
 window.crearSala = function (k) {
   'use strict';
   const M = window.Motor, D = window.Dibujos, T = window.Textos;
   const VERSION = 1; // igual que en servidor/sala.mjs
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const SERVIDOR = local ? 'http://localhost:8787' : 'https://secretwolf.sgalsant.workers.dev';
+  const SERVIDOR = window.SERVIDOR_SALAS;
   const CLAVE = 'secretwolf.sala', CREAR = 'secretwolf.clave', MIN = 5, PING = 10e3, SILENCIO = 25e3, AVISAR_CAIDA = 10e3;
   const { pantalla, h1, boton, esc, nom, lista, gobierno, tablero, gente, mano, tapa } = k;
 
@@ -130,7 +130,7 @@ window.crearSala = function (k) {
   const soyAnfitrion = () => V.yo === V.anfitrion;
   const sentados = () => V.gente.filter(g => !g.libre).length;
   const letras = c => `<div class="grande codigo" aria-label="Código ${[...c].join(' ')}">${c}</div>`;
-  const enlace = c => `${location.origin}${location.pathname}#sala-${c}`;
+  const enlace = c => new URL(`./#sala-${c}`, document.baseURI).href;
   const invitacion = c => `<div class="invita">${window.QR.svg(enlace(c), `Código QR para entrar en la sala ${c}`)}<div><p>Escanead con la cámara, o entrad en la web y escribid</p>${letras(c)}</div></div>`;
   const alerta = (t, extra = '') => `<div class="alerta arriba" role="status"><span>${t}</span>${extra}</div>`;
   const barra = () => V.s && !(V.s.fase === 'reparto' && V.faltan.includes(V.yo))

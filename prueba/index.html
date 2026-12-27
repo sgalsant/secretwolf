@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>SecretWolf: banco de pruebas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="banco.css">
+</head>
+<body>
+<header>
+  <h1>Banco de pruebas</h1>
+  <label>Jugadores <select id="cuantos"><option>5<option>6<option>7<option>8<option>9<option>10</select></label>
+  <label>Servidor <select id="modo"><option value="simulado">Simulado (sin Internet)<option value="real">El de Cloudflare</select></label>
+  <label id="con-clave" hidden>Clave <input id="clave" type="password" autocomplete="off"></label>
+  <label>Tamaño <select id="escala"><option value="pequeno">Pequeño<option value=".7">Mediano<option value="1">Real</select></label>
+  <button id="crear" class="ppal">Crear sala</button>
+  <div id="mandos" hidden>
+    <button id="avanzar" class="ppal">Avanzar</button>
+    <button id="si">Votan sí</button>
+    <button id="no">Votan no</button>
+    <button id="leer">Cerrar avisos</button>
+  </div>
+  <p id="estado" role="status">Elige cuántos juegan y crea la sala. Verás la pantalla de cada móvil y podrás tocarlas todas.</p>
+</header>
+<main id="moviles"></main>
+<script src="../js/motor.js"></script>
+<script src="../js/sala.js"></script>
+<script type="importmap">{"imports":{"../js/motor.js":"./motor.mjs"}}</script>
+<script type="module" src="banco.mjs"></script>
+</body>
+</html>

@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test pruebas/motor.test.js pruebas/sala.test.mjs
-      - run: mkdir _site && cp -r index.html css js _site/
+      - run: mkdir -p _site/servidor && cp -r index.html css js prueba _site/ && cp servidor/sala.mjs _site/servidor/
       - uses: actions/upload-pages-artifact@v3
       - id: pages
         uses: actions/deploy-pages@v4

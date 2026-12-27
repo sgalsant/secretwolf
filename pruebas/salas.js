@@ -3,7 +3,7 @@
 // node pruebas/salas.js [carpeta-capturas]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
 const dir = process.argv[2], WEB = 'http://localhost:8123', CLAVE = 'clave-de-prueba', raiz = path.resolve(__dirname, '..');
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const web = http.createServer((q, r) => {
   const f = path.join(raiz, new URL(q.url, WEB).pathname.replace(/\/$/, '/index.html'));
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TIPOS[path.extname(f)] || 'text/plain' }); r.end(d); });
