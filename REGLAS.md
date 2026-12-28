@@ -78,8 +78,13 @@ Alcalde propone Alguacil → votación
 
 ## 6. Sesión de órdenes
 
+Las órdenes son las cartas del juego, las leyes que aprueba el concejo: 6 campesinas y 11 lobunas. Cada una que se
+aprueba se queda en el tablero y acerca a su equipo a la victoria. Como hay casi el doble de lobunas, un gobierno
+honrado también puede verse obligado a aprobar una: de ahí salen las sospechas.
+
 - El Alcalde mira 3 órdenes en secreto y descarta 1; el Alguacil mira las otras 2, descarta 1 y aprueba la otra.
 - Los descartes no se enseñan nunca. Alcalde y Alguacil callan durante la sesión; después pueden contar la verdad o mentir.
+- La orden aprobada se enseña a todos y no vuelve al mazo.
 - Si al terminar quedan menos de 3 cartas, se barajan junto con los descartes.
 
 ## 7. Poderes del Alcalde

@@ -12,7 +12,7 @@
     sois: 'Campesinos',
     orden: { pueblo: 'orden campesina', banda: 'orden lobuna' }, ordenes: { pueblo: 'órdenes campesinas', banda: 'órdenes lobunas' },
     papel: { pueblo: 'Campesinos', banda: 'Lobos', jefe: 'Lobo Alfa' }, tuEquipo: 'Tu equipo son los Lobos.',
-    jefe: { el: 'el Lobo Alfa', El: 'El Lobo Alfa', al: 'al Lobo Alfa' }, comoBanda: 'el Lobo Alfa aparece como Lobos',
+    jefe: { el: 'el Lobo Alfa', El: 'El Lobo Alfa', al: 'al Lobo Alfa', del: 'del Lobo Alfa' }, comoBanda: 'el Lobo Alfa aparece como Lobos',
     a: { n: 'Alcalde', el: 'el Alcalde', El: 'El Alcalde', al: 'al Alcalde', como: 'como Alcalde' },
     c: { n: 'Alguacil', el: 'el Alguacil', El: 'El Alguacil', al: 'al Alguacil', como: 'como Alguacil' },
     contador: 'Luna', elContador: 'la Luna', caos: 'Luna llena', elCaos: 'la Luna llena',
@@ -28,6 +28,16 @@
     }).join('')}</tr>`).join('');
     return `<table><caption>Poder de cada una de las ${o.banda}, según cuántos empezasteis</caption>
 <thead><tr><th scope="col">Orden</th>${grupos.map(([, t]) => `<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`;
+  }
+
+  /* Quién conoce a quién, también según el motor. */
+  function tablaSaber(t) {
+    const filas = [[5, '5 o 6'], [7, '7 u 8'], [9, '9 o 10']].map(([n, cuantos]) => {
+      const { jugadores } = window.Motor.crear(Array.from({ length: n }, (_, i) => String(i))), jefe = jugadores.findIndex(j => j.papel === 'jefe');
+      return `<tr><th scope="row">${cuantos}</th><td>${jugadores.filter(j => j.papel === 'banda').length}</td><td>${window.Motor.conoce({ jugadores }, jefe).length ? 'Sí' : '<b>No</b>'}</td></tr>`;
+    }).join('');
+    return `<table class="saber"><caption>Según cuántos empezáis</caption>
+<thead><tr><th scope="col">Sois</th><th scope="col">${t.equipo.banda}, además ${t.jefe.del}</th><th scope="col">¿${t.jefe.El} sabe quiénes son?</th></tr></thead><tbody>${filas}</tbody></table>`;
   }
 
   function completar(t) {
@@ -56,10 +66,25 @@
 <h2>De qué va</h2><p>${t.historia}</p>
 <h2>Cómo se gana</h2>
 <ul><li><b>${t.equipo.pueblo}:</b> 5 ${o.pueblo}, o desterrar ${jefe.al}.</li><li><b>${t.equipo.banda}:</b> 6 ${o.banda}, o que ${jefe.el} salga elegido ${c.como} cuando ya hay 3 o más ${o.banda}.</li></ul>
+<h2>Quién conoce a quién</h2>
+<ul><li><b>${t.equipo.pueblo}:</b> no saben quién es nadie.</li>
+<li><b>${t.equipo.banda}:</b> se conocen entre ellos y saben quién es ${jefe.el}.</li>
+<li><b>${t.papel.jefe}:</b> depende de cuántos seáis. Con 5 o 6 sabe quién es su compañero. Con 7 o más juega a ciegas: los suyos le conocen, pero no sabe quiénes son.</li></ul>
+${tablaSaber(t)}
+<p>Cada cual lee lo que le toca saber al mirar su papel.</p>
+<h2>Las órdenes</h2>
+<p>Son las cartas del juego: las leyes que aprueba el concejo. Hay dos clases, y <b>cada orden aprobada acerca a su equipo a la victoria</b>.</p>
+<div class="mini">${['pueblo', 'banda'].map(e => `<div class="carta">${window.Dibujos[e]}${t.equipo[e]}<small>${{ pueblo: 6, banda: 11 }[e]} en el mazo</small></div>`).join('')}</div>
+<p>Cuando la mesa elige un gobierno, la orden sale así:</p>
+<ol><li>${a.El} recibe las <b>3</b> primeras del mazo, las mira en secreto y <b>descarta 1</b>.</li>
+<li>${c.El} recibe las <b>2</b> que quedan y <b>aprueba 1</b>. La otra se descarta.</li>
+<li>La aprobada se enseña a todos y se queda en el tablero hasta el final. Las descartadas no se enseñan nunca.</li></ol>
+<p><b>Ahí está la sospecha.</b> Hay casi el doble de ${o.banda}, así que a veces tocan tres y no queda otra que aprobar una. Si sale una ${t.orden.banda}, ¿fue mala suerte, la coló ${a.el} o la eligió ${c.el}? Solo ellos lo saben, y cualquiera de los dos puede mentir.</p>
+<p>Cuando quedan menos de 3 en el mazo, se barajan con las descartadas. Las aprobadas no vuelven.</p>
 <h2>Cada ronda</h2>
 <ol><li>Preside la siguiente persona de la mesa (${a.n}), que propone a otra (${c.n}). Las dos del último gobierno elegido no pueden ser propuestas; si quedáis 5 o menos, solo se excluye a la última persona elegida ${c.como}.</li>
 <li>Votáis todos a la vez. Hace falta más de la mitad de síes.</li>
-<li>${a.El} recibe 3 órdenes en secreto y descarta una. ${c.El} recibe las otras dos y aprueba una. Durante la sesión no se habla; después se puede contar la verdad o mentir.</li>
+<li>Si sale que no, avanza ${t.elContador} y preside la siguiente persona. Si sale que sí, el gobierno aprueba una orden. Mientras lo hace, los dos callan y no hacen gestos; después pueden contar la verdad o mentir.</li>
 <li>Algunas ${o.banda} dan un poder ${a.al}.</li></ol>
 <h2>Los poderes</h2>
 <p>Los gana ${a.el} de esa ronda, sea del equipo que sea, cuando se aprueba una ${t.orden.banda} con poder. <b>Hay que usarlos en el momento:</b> no se guardan ni se pueden rechazar, y la ronda siguiente no empieza hasta entonces. Puede pedir consejo, pero decide a solas.</p>
@@ -73,8 +98,6 @@ ${tablaPoderes(poder, o)}
 <p>Cada gobierno rechazado hace avanzar ${t.elContador}. Al tercero seguido llega ${t.elCaos}: se aprueba la primera orden del mazo, sin poder, y desaparecen las exclusiones para la siguiente propuesta.</p>
 <h2>Rechazar las órdenes</h2>
 <p>Con 5 ${o.banda}, ${c.el} puede pedir que se descarten las dos que recibe. Si ${a.el} acepta, avanza ${t.elContador}.</p>
-<h2>El mazo</h2>
-<p>6 ${o.pueblo} y 11 ${o.banda}. Cuando quedan menos de 3, se barajan con los descartes.</p>
 <h2>Los secretos</h2>
 <p><b>Con un solo móvil,</b> cada cual protege los suyos con un código de cuatro cifras. Lo secreto se tapa solo al soltar, al salir de la aplicación o tras medio minuto sin tocar. Si alguien cambia un código, el tablero lo avisa.</p>
 <p><b>Con un móvil por persona,</b> a cada móvil solo llega lo que su dueño puede saber. Si se pierde la conexión, el sitio se guarda. Si alguien se queda sin batería, el anfitrión puede dejar libre su sitio desde el menú para que lo ocupe otro móvil, y se avisa a toda la mesa.</p>
