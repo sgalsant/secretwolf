@@ -183,6 +183,17 @@ test('irse: en la sala se quita, en partida deja el sitio libre, y el anfitrión
   assert.equal(hace(llena(1), 0, 'salir').cerrada, true);
 });
 
+test('quien creó la sala recupera el mando al volver, pero no si dejó su sitio', () => {
+  const sala = S.nueva('BCDF', 0); for (const n of ['Ana', 'Bruno', 'Carla', 'Dani', 'Eva']) S.sentar(sala, n, 0);
+  const ids = sala.gente.map(g => g.id); for (const id of ids) S.llega(sala, id);
+  assert.equal(sala.anfitrion, ids[0]);
+  sala.gente[0].desde = 1000; S.vigilar(sala, new Set(ids.slice(1)), 1000 + 61e3); assert.equal(sala.anfitrion, ids[1]);
+  S.llega(sala, ids[2]); assert.equal(sala.anfitrion, ids[1], 'otra persona que vuelve no cambia nada');
+  S.llega(sala, ids[0]); assert.equal(sala.anfitrion, ids[0]); assert.equal(sala.gente[0].desde, null);
+  const otra = S.jugar(sala, ids[0], 'salir', undefined, sala.paso, 0); assert.equal(otra.anfitrion, ids[1]);
+  S.llega(otra, ids[1]); assert.equal(otra.anfitrion, ids[1]);
+});
+
 test('relevo del anfitrión al minuto sin conexión, solo a alguien conectado', () => {
   const sala = llena(5), con = new Set(sala.gente.slice(2).map(g => g.id));
   sala.gente[0].desde = 1000;

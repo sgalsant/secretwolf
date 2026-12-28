@@ -77,7 +77,7 @@ Los bocetos están en `bocetos/bocetos-sala.png`.
 | Le tocaba actuar | **La partida le espera.** No hay límite de tiempo ni juega nadie por esa persona |
 | Se queda sin batería o cambia de móvil | El anfitrión **deja libre su sitio** y se ocupa desde otro móvil con el código de la sala. Se avisa en todos los móviles y queda en la crónica, porque quien lo ocupe verá su papel |
 | Se va y no vuelve | «Dejar mi sitio», en el menú, lo deja libre. Lo ocupa otra persona, o el anfitrión cancela |
-| Se va el anfitrión | Tras 1 minuto pasa a serlo la siguiente persona conectada. La partida no se para |
+| Se va el anfitrión | Tras 1 minuto pasa a serlo la siguiente persona conectada. La partida no se para. Quien creó la sala recupera el mando en cuanto vuelve, salvo que haya dejado su sitio |
 | Doble toque o mensaje repetido | Cuenta una vez: cada jugada lleva el número de la situación a la que responde |
 | Hay versión nueva a mitad de partida | El móvil que tenga una versión distinta de la del servidor avisa de que hay que recargar |
 | El servidor no responde | Se dice claramente y se ofrece el modo de un solo móvil |

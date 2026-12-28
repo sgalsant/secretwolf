@@ -49,7 +49,7 @@ export class Conexion {
       if (motivo) { this.recibir(JSON.stringify({ t: 'fuera', motivo })); this.terminar(); return; }
       for (const c of [...t.conexiones]) if (c.id === g.id) echar(t, c, 'otra');
       this.id = g.id;
-      g.desde = null;
+      S.llega(t.sala, g.id);
       t.conexiones.add(this);
       difundir(t);
     }, 20);

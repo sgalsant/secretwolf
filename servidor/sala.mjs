@@ -21,7 +21,7 @@ const indice = (sala, id) => sala.gente.findIndex(g => g.id === id);
 const cuantos = sala => sala.gente.length;
 
 export const nueva = (codigo, ahora) => ({
-  codigo, siguiente: 1, gente: [], anfitrion: null, partida: null, vistos: [], cambios: [],
+  codigo, siguiente: 1, gente: [], creador: null, anfitrion: null, partida: null, vistos: [], cambios: [],
   avisos: [], ultimoAviso: 0, // momentos públicos numerados: cada móvil recuerda hasta cuál ha leído
   paso: 0,                    // cambia con cada situación nueva: una jugada pensada para otra no cuenta
   nota: '', cerrada: false, actividad: ahora,
@@ -46,6 +46,7 @@ export function sentar(sala, nombre, ahora) {
   exigir(!sala.gente.some(g => g.nombre.toLowerCase() === n.toLowerCase()), 'Ya hay alguien con ese nombre.');
   const g = { id: sala.siguiente++, nombre: n, llave: llaveNueva(), desde: ahora }; // sin conexión hasta que salude
   sala.gente.push(g);
+  sala.creador ??= g.id;
   sala.anfitrion ??= g.id;
   sala.paso++;
   sala.nota = '';
@@ -63,6 +64,12 @@ export function ocupar(sala, i, ahora) {
   sala.cambios.push({ i, ronda: sala.partida.ronda, tipo: 'ocupado' });
   avisar(sala, { tipo: 'ocupado', i });
   return g.llave;
+}
+
+/* Alguien se conecta. Quien creó la sala recupera el mando al volver: es normal que salga un rato a pasar el código. */
+export function llega(sala, id) {
+  sala.gente[indice(sala, id)].desde = null;
+  if (id === sala.creador) sala.anfitrion = id;
 }
 
 function relevar(sala, conectados) {
