@@ -99,3 +99,6 @@ button.carta[aria-pressed=true]{outline:5px solid var(--coral);outline-offset:3p
 @media(max-height:600px){.tablero .escena{aspect-ratio:400/75}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .nota a{color:var(--luz)}
+.alfa{display:flex;align-items:center;gap:14px;background:var(--bruma);color:var(--oscuro);border-radius:14px;padding:12px 16px;font-weight:700}
+.alfa .ico{width:52px;height:52px}.alfa .grande{display:block;font-size:34px;overflow-wrap:anywhere}
+.es-alfa{box-shadow:inset 0 0 0 2px var(--bruma)}

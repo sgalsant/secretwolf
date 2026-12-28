@@ -194,9 +194,10 @@
   }
 
   function fin(s, pie) {
-    const g = s.ganador;
+    const g = s.ganador, jefe = s.jugadores.findIndex(j => j.papel === 'jefe');
     return pantalla(`${h1(T.gana[g])}<p>${T.motivo[s.motivo]}</p>
-      <div class="filas">${s.jugadores.map((j, i) => `<div class="fila"><span>${nom(i)}${j.vivo ? '' : ' <span class="nota">(fuera)</span>'}</span><span class="et o-${M.equipo(j)}">${j.papel === 'jefe' ? T.papel.jefe.nombre : T.equipo[j.papel]}</span></div>`).join('')}</div>${g === 'pueblo' ? `${boton('musica', Mu.suena ? 'Quitar la música' : 'Poner la música', 'sec')}<p class="nota">${T.musica}</p>` : ''}`,
+      <div class="alfa">${D.jefe}<div>${T.jefe.El} era<b class="grande">${nom(jefe)}</b></div></div>
+      <div class="filas">${s.jugadores.map((j, i) => `<div class="fila${i === jefe ? ' es-alfa' : ''}"><span>${nom(i)}${j.vivo ? '' : ' <span class="nota">(fuera)</span>'}</span><span class="et o-${M.equipo(j)}">${j.papel === 'jefe' ? T.papel.jefe.nombre : T.equipo[j.papel]}</span></div>`).join('')}</div>${g === 'pueblo' ? `${boton('musica', Mu.suena ? 'Quitar la música' : 'Poner la música', 'sec')}<p class="nota">${T.musica}</p>` : ''}`,
       pie || boton('otra', 'Otra partida con los mismos') + `<div class="dos">${boton('nueva', 'Cambiar jugadores', 'sec')}${boton('cronica', 'Ver la crónica', 'sec')}</div>`,
       { arriba: D.escena({ pueblo: g === 'pueblo' ? 5 : 0, banda: g === 'pueblo' ? 0 : 6, luna: g === 'pueblo' ? 0 : 2, caja: '0 84 400 190' }) });
   }
