@@ -38,7 +38,7 @@ despliega esa etiqueta en GitHub Pages. Solo hace falta una vez: *Settings → P
 La release también actualiza la rama `publicado`, que contiene solo el servidor. Para ponerlo en marcha, una vez:
 
 1. En Cloudflare, *Workers & Pages → Create → Import a repository*: este repositorio, con el nombre `secretwolf`.
-   Rama de producción `publicado`, orden de despliegue `npx wrangler deploy` y sin compilar otras ramas.
+   Rama de producción `publicado`, orden de despliegue `npx wrangler deploy` y sin compilar otras ramas (*Settings → Build*, desmarcar *Enable Preview Builds*).
 2. En el Worker, *Settings → Variables and Secrets*: añadir `CLAVE`, de tipo **Secret**, con 12 caracteres o más.
    Es la que se pide para crear salas. No se escribe nunca en el repositorio. Para cambiarla, basta con editarla ahí.
 
