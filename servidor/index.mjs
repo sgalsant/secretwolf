@@ -52,7 +52,7 @@ export class Sala extends DurableObject {
     const [cliente, servidor] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(servidor);
     servidor.serializeAttachment({ id: g.id, t: Date.now() });
-    S.llega(sala, g.id);
+    S.llega(this.sala, g.id);
     this.sala.actividad = Date.now();
     await this.guardar(this.sala);
     await this.ctx.storage.setAlarm(Date.now() + VIGILANCIA);
