@@ -98,8 +98,22 @@
   }
 
   // ---------- pantallas ----------
+  /* La dirección que se comparte: la de esta misma web o, si se ha abierto desde un archivo, la pública. */
+  const enlaceJuego = () => (location.protocol === 'file:' ? 'https://sgalsant.github.io/secretwolf/' : new URL('./', document.baseURI).href);
+  function compartir() {
+    const e = enlaceJuego();
+    return pantalla(`${h1('Comparte el juego')}${D.luna(window.QR.trazo(e), 'Código QR con la dirección del juego')}<p>${T.compartir}</p><p class="enlace">${esc(e.replace(/^https?:\/\/|\/$/g, ''))}</p>`,
+      `<p id="error" class="nota" role="status">${U.copiado || ''}</p>${boton('enviar', navigator.share ? 'Enviar el enlace' : 'Copiar el enlace')}${boton('cerrarCompartir', 'Volver', 'sec')}`, { centro: true });
+  }
+  async function enviar() {
+    const url = enlaceJuego();
+    if (navigator.share) { try { await navigator.share({ title: T.titulo, url }); } catch { /* se ha cancelado */ } return; }
+    try { await navigator.clipboard.writeText(url); U.copiado = 'Enlace copiado.'; } catch { U.copiado = 'No se ha podido copiar. Mantén pulsada la dirección para copiarla.'; }
+    if (U.compartir) pintar();
+  }
+
   function portada() {
-    return `<div class="portada" style="display:contents">${D.escena({ pueblo: 3, banda: 1, luna: 1, caja: '0 20 400 350', titulo: T.dibujo, portada: true })}
+    return `<div class="portada" style="display:contents">${D.escena({ pueblo: 3, banda: 1, luna: 1, caja: '0 20 400 350', titulo: T.dibujo, portada: true, qr: window.QR.trazo(enlaceJuego()) })}
       <h1 tabindex="-1">${T.titulo}</h1><p>${T.lema} De 5 a 10 personas, cada una con su móvil o todas con uno.</p>
       <div class="pie">${S.guardada ? boton('salaVolver', `Volver a la sala ${S.guardada}`) : ''}${S.puedeCrear ? `<div class="dos">${boton('salaCrear', 'Crear una sala', S.guardada ? 'sec' : 'ppal')}${boton('salaEntrar', 'Entrar en una', S.guardada ? 'sec' : 'ppal')}</div>` : boton('salaEntrar', 'Entrar en una sala', S.guardada ? 'sec' : 'ppal')}${boton('nueva', 'Jugar con un solo móvil', 'sec')}${I?.puede ? `<div class="dos">${boton('reglas', 'Cómo se juega', 'sec')}${boton('instalar', 'Instalar', 'sec')}</div>` : boton('reglas', 'Cómo se juega', 'sec')}</div></div>`;
   }
@@ -228,6 +242,7 @@
   }
 
   const vista = () => U.reglas ? pantalla(h1('Cómo se juega') + T.reglas, boton('cerrarReglas', 'Volver')).replace('class="cuerpo ', 'class="cuerpo texto ')
+    : U.compartir ? compartir()
     : U.instalar ? pantalla(h1('Instalar en este móvil') + T.instalar, boton('cerrarInstalar', 'Volver')).replace('class="cuerpo ', 'class="cuerpo texto ')
     : S.activa ? S.vista() : G.pantalla === 'jugadores' ? jugadores() : G.pantalla === 'juego' && G.partida ? juego(G.partida) : portada();
 
@@ -258,7 +273,7 @@
   }
 
   /* Una versión nueva entra sola, pero nunca a mitad de una partida ni mientras se escriben los nombres. */
-  const enPortada = () => G.pantalla === 'portada' && !S.activa && !U.reglas && !U.instalar;
+  const enPortada = () => G.pantalla === 'portada' && !S.activa && !U.reglas && !U.instalar && !U.compartir;
   function alDia() { if (I?.nueva && enPortada()) location.reload(); }
 
   /* La canción acaba al empezar otra partida o salir. */
@@ -301,6 +316,7 @@
     inicio() { limpiar(); G.pantalla = 'portada'; },
     musica() { if (Mu.suena) Mu.callar(); else Mu.tocar(0); },
     reglas() { U.reglas = true; }, cerrarReglas() { U.reglas = false; },
+    compartir() { U.compartir = true; }, cerrarCompartir() { limpiar(); }, enviar,
     instalar() { if (!I.pedir()) U.instalar = true; }, cerrarInstalar() { U.instalar = false; },
     anadir() { G.nombres.push(''); U.enfocar = 'n' + (G.nombres.length - 1); },
     quitar(i) { G.nombres.splice(i, 1); },
@@ -382,6 +398,7 @@
   app.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.dataset.sala) (e.target.dataset.sala !== 'nombre' ? document.getElementById('f-nombre').focus() : document.getElementById('b-entrarYa').click());
     if (e.key === 'Enter' && e.target.dataset.n !== undefined) document.getElementById('n' + (Number(e.target.dataset.n) + 1))?.focus();
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.id === 'b-compartir') { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     if ((e.key === ' ' || e.key === 'Enter') && e.target.dataset.tapa !== undefined) { e.preventDefault(); if (!e.repeat) destapar(e.target); }
   });
 

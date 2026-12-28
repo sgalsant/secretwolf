@@ -3,7 +3,8 @@
 Juego de papeles ocultos para 5 a 10 personas, con **un solo móvil** que pasa de mano en mano o con **un móvil por persona**.
 Los Campesinos eligen cada ronda Alcalde y Alguacil mientras los Lobos infiltrados protegen al Lobo Alfa.
 
-**Jugar:** https://sgalsant.github.io/secretwolf/ (se puede instalar en el móvil con el botón «Instalar»)
+**Jugar:** https://sgalsant.github.io/secretwolf/ (se puede instalar en el móvil con el botón «Instalar»; la luna
+de la portada lleva un código QR para compartirlo)
 
 HTML, CSS y JavaScript sin dependencias ni compilación: también funciona abriendo `index.html`.
 

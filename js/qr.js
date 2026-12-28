@@ -73,12 +73,17 @@
     return mejor;
   }
 
-  function svg(texto, titulo) {
-    const m = matriz(texto), n = m.length;
-    const d = m.map((f, y) => f.map((x, c) => (x ? `M${c + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
-    return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${titulo}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#000" d="${d}"/></svg>`;
+  /* n: cuadros por lado; d: su dibujo, a un cuadro por unidad. */
+  function trazo(texto) {
+    const m = matriz(texto);
+    return { n: m.length, d: m.map((f, y) => f.map((x, c) => (x ? `M${c} ${y}h1v1h-1z` : '')).join('')).join('') };
   }
 
-  raiz.QR = { svg, matriz };
+  function svg(texto, titulo) {
+    const { n, d } = trazo(texto);
+    return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="${titulo}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#000" transform="translate(4 4)" d="${d}"/></svg>`;
+  }
+
+  raiz.QR = { svg, trazo, matriz };
   if (typeof module !== 'undefined') module.exports = raiz.QR;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

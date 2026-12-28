@@ -19,6 +19,7 @@ const dir = process.argv[2], mitad = process.argv[3]; // mitad: 0 o 1, para repa
     };
     const foto = async c => { const k = c; if (dir && !hechas.has(k)) { hechas.add(k); await p.waitForTimeout(500); await p.screenshot({ path: `${dir}/${k}.png` }); } };
     await revisa(); await foto('portada');
+    await p.tap('#b-compartir'); await revisa(); await foto('compartir-' + disp.replace(/ /g, '')); if (await p.evaluate(() => { const c = document.querySelector('.cuerpo'); return c.scrollHeight > c.clientHeight + 1 || !document.querySelector('.lunaqr'); })) fallos.push(disp + ' compartir no cabe'); await p.tap('#b-cerrarCompartir');
     await p.tap('#b-reglas'); await revisa(); await p.evaluate(() => document.querySelector('table').scrollIntoView({ block: 'center' })); await foto('reglas-' + disp.replace(/ /g, ''));
     if (await p.evaluate(() => [...document.querySelectorAll('th,td')].some(e => e.scrollWidth > e.clientWidth + 1))) fallos.push(disp + ' tabla cortada');
     await p.tap('#b-cerrarReglas');

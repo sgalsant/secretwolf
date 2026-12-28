@@ -56,6 +56,7 @@
       },
       poder,
       motivo: { 'ordenes-pueblo': t.final.pueblo, 'ordenes-banda': t.final.banda, 'jefe-elegido': `${jefe.El} ha salido elegido ${c.como}.`, 'jefe-desterrado': `${jefe.El} ha sido desterrado.` },
+      compartir: 'Escanéalo con la cámara de otro móvil para abrir allí el juego.',
       musica: 'Música: <i>Bella Ciao</i>, de <a href="https://www.fiftysounds.com" target="_blank" rel="noopener">FiftySounds</a>.',
       instalar: `
 <p>En iPhone y iPad se hace desde el navegador:</p>
